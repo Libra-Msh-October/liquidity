@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-13 18:18:27 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">这一轮只做检查和小修：确认真实折射仍在使用，清理移动端首屏的空隙，收紧小号等宽文字的过宽字距，避免看起来像旧式控制台或老网页标签。没有推翻现有视觉方向。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>web/liquid-glass.html</code> — 移动端首屏重新压缩间距：减少 hero 内部 gap、收短 stage 高度、减少首屏底部留白，并把 Control Center 的上间距收紧，消除“气泡背景下面空一大块”的断层感。</div>
+      <div class="change"><code>web/liquid-glass.html</code> — 把 hero-meta、liquid-caption、panel-kicker、demo-hint、footer 的等宽小号字距从 0.06–0.18em 收到 0.02–0.1em，减少旧式标签云和代码风观感。</div>
+      <div class="change"><code>web/liquid-glass.html</code> — 页面底部 shell padding 从 132px 降到 84px，减少过长拖尾空白。</div>
+      <div class="change"><code>output/playwright/</code> — 更新最终桌面与移动端验收截图；确认 1440×900 与 390×844 均无横向溢出、无 console error，Hyalite 折射仍启用。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>

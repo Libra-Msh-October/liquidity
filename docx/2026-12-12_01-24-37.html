@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px;
+      background: #f5f7fa;
+      color: #263238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    header {
+      padding: 28px 32px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(135deg, #0067c0, #004e92);
+      color: white;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section {
+      padding: 26px 32px;
+      background: white;
+      border: 1px solid #e3e8ef;
+      border-top: 0;
+    }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change {
+      margin: 12px 0;
+      padding: 14px 16px;
+      border: 1px solid #e3e8ef;
+      border-radius: 9px;
+      background: #fbfcfe;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eef2f6;
+      font-family: Consolas, "SFMono-Regular", monospace;
+    }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-12 01:24:37 +08:00 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">
+        从零搭建 Rust 液态玻璃库 <code>liquidity</code> 的 cargo workspace：核心渲染引擎（wgpu + WGSL，折射/色散/磨砂/边缘光/材质/弹簧/场景）、
+        可交互 winit 演示、无头 PNG 快照工具（含性能基准）、egui 接入层与基础组件、Web 骨架、测试与 README。
+        全平台自绘一致，不依赖系统材质；原生端 wgpu 自动选择 Vulkan/Metal/DX12/GL，浏览器端 WebGL2。
+      </p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>Cargo.toml</code> / <code>Cargo.lock</code> — 新建 workspace，成员 liquidity、liquidity-demo、liquidity-snapshot、liquidity-egui，web 单独排除。</div>
+      <div class="change"><code>liquidity/src/rect.rs</code>、<code>color.rs</code>、<code>shape.rs</code> — 点坐标系 Rect、线性 Color 与对比度、squircle/圆角 SDF 与梯度。</div>
+      <div class="change"><code>liquidity/src/material.rs</code> — regular/clear/tinted/clear_bar/identity 材质、透明度滑条、Reduce Transparency 不透明填充、透明度缩放。</div>
+      <div class="change"><code>liquidity/src/motion.rs</code> — Apple duration/bounce 语义的解析弹簧（标量与 Rect），可中途打断，NaN/越界回弹被吸收。</div>
+      <div class="change"><code>liquidity/src/glass.rs</code>、<code>scene.rs</code> — 玻璃图元、容器与融合距离、层级、命中测试、展开/收起/morph、外观开关、update 返回是否在动。</div>
+      <div class="change"><code>liquidity/src/renderer.rs</code>、<code>shaders/glass.wgsl</code>、<code>shaders/blur.wgsl</code>、<code>shaders/copy.wgsl</code> — wgpu 渲染管线：背景复制 + 可分离高斯磨砂 + 单通道玻璃合成（折射、色散、边缘光、内侧阴影、染色、暗化层、自适应）。磨砂纹理跨帧复用（内容静止只模糊一次），玻璃 pass 用 scissor 只画玻璃并集。release 基准 49 块玻璃 @1206×2622 约 4.1 ms/帧。</div>
+      <div class="change"><code>liquidity/tests/</code> — 18 个测试：弹簧收敛/中断/坏输入、材质与无障碍、场景命中与层级、SDF、naga 校验两份 WGSL。</div>
+      <div class="change"><code>liquidity-demo/</code> — winit + wgpu 交互演示：程序化背景（可传图片）、工具栏/Dock/透镜/搜索栏、空格 morph、F 展开、D/R/C/M/P 与 1/2/3 快捷键。</div>
+      <div class="change"><code>liquidity-snapshot/</code> — 无头渲染到 PNG（lock/dock/clear/menu/showcase）与 bench 性能基准场景。</div>
+      <div class="change"><code>liquidity-egui/</code> — <code>GlassPainter</code> 接入层与 <code>GlassPanel</code>/<code>GlassButton</code> 基础组件，说明内容层与 vibrancy 分层。</div>
+      <div class="change"><code>web/</code> — wasm-bindgen + wgpu WebGL2 封装与 showcase 页面（需 wasm32 target 构建，本地未验证）。</div>
+      <div class="change"><code>README.md</code>、<code>LICENSE-MIT</code> — 特性、快速开始、API 示例、架构、测试、平台与致谢（Apple HIG、liquid-rust 公开技术）。</div>
+      <div class="change"><code>example-dock.png</code> — 无头渲染示例图（Dock/按钮/透镜），README 引用，确认折射/磨砂/边缘光可见。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
+

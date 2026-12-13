@@ -1,0 +1,28 @@
+[package]
+name = "liquidity-demo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../README.md"
+description = "Interactive wgpu demo for liquidity: drag lenses, merge glass, switch materials and inspect refraction."
+rust-version = "1.85"
+publish = false
+exclude = ["target"]
+
+[[bin]]
+name = "liquidity-demo"
+path = "src/main.rs"
+
+[dependencies]
+liquidity.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+pollster.workspace = true
+bytemuck.workspace = true
+image.workspace = true
+

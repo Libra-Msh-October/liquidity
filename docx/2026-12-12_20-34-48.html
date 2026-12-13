@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-12 20:34:48 +08:00 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">
+        针对“效果还是一览而尽”的反馈，修复了磨砂没有真正生效的问题：原先 <code>frost</code> 只控制清晰/模糊混合，
+        模糊着色器固定 1 纹素半径，因此 <code>frost: 30</code> 也几乎不模糊。现在模糊半径由材质 <code>frost</code> 驱动，
+        按 <code>frame.scale</code> 换算成像素；同时修复水波位移在 <code>flow=0</code> 时仍把采样坐标推出纹理的问题。
+        材质重新校准后，regular 是厚磨砂，clear 保持通透但带 35% 暗层，多层效果不再“全透”。
+      </p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/shaders/blur.wgsl</code> — <code>BlurParams</code> 新增像素半径与纹素尺寸；模糊改为 9-tap 可分离高斯，半径由材质驱动。</div>
+      <div class="change"><code>liquidity/src/renderer.rs</code> — 每层根据该层最大 <code>frost</code> 计算模糊半径并写入 blur uniforms；增加零尺寸保护；更新 scratch 注释。</div>
+      <div class="change"><code>liquidity/src/shaders/glass.wgsl</code> — 水波位移改为 <code>flow_amt</code> 完全驱动并缩小振幅；clear 玻璃的 <code>dim</code> 改为真实 alpha 暗层。</div>
+      <div class="change"><code>liquidity/src/material.rs</code> — 重新校准 regular / tinted / clear_bar / acrylic / frosted / smoked 的 frost 半径；clear 保持低 frost。</div>
+      <div class="change"><code>liquidity/tests/layers.rs</code> — 新增 <code>frost_radius_follows_material</code> GPU 回归测试，证明模糊半径随材质变化。</div>
+      <div class="change"><code>README.md</code> — 更新磨砂说明与性能数据。</div>
+      <div class="change"><code>web/</code> — 重新编译 wasm-bindgen 生成物并同步 <code>web/pkg</code>。</div>
+      <div class="change"><code>couple-v2.png</code> / <code>ui-v2.png</code> / <code>materials-v2.png</code> — 本轮视觉验证图。</div>
+    </section>
+    <section>
+      <h2>验证结果</h2>
+      <div class="change"><code>cargo fmt --all -- --check</code> 通过。</div>
+      <div class="change"><code>cargo test --workspace</code> 通过：22 个测试全部通过，其中多层与磨砂回归 3 个。</div>
+      <div class="change"><code>cargo clippy --workspace --all-targets -- -D warnings</code> 通过。</div>
+      <div class="change"><code>cargo check --workspace --all-targets</code> 通过。</div>
+      <div class="change">变异检查：把模糊半径强制改为 0 后，<code>frost_radius_follows_material</code> 按预期失败；恢复后通过。</div>
+      <div class="change">快照 <code>couple-v2</code> / <code>ui-v2</code> / <code>materials-v2</code> 均成功渲染；regular 面板呈现厚磨砂，clear 透镜仍通透但不再全透。</div>
+      <div class="change"><code>bench-v2</code> 场景实测约 <b>29.4 ms/帧</b>；强磨砂和多层累积模糊会增加 GPU 成本。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>

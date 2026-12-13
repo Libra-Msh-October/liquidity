@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-12 19:14:41 +08:00 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">
+        按确认的方案 1 重做了多层液态玻璃管线：每个 z 层现在输出累积颜色与表面状态（法线 / 高度 / 覆盖），
+        下一层从累积背景重新模糊，并把下层的法线、高度和厚度叠加进自身折射场。
+        同时修复了所有层共用 uniform buffer 导致后层参数覆盖前层的关键 bug。
+        现在上层玻璃会真实响应下层轮廓、边缘、颜色、厚度和移动，而不是叠加一个独立液态效果图层。
+      </p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/renderer.rs</code> — 每个 z 层使用独立的 globals / glasses uniform buffer；每层从当前累积背景生成模糊；玻璃 pass 新增表面状态 MRT 输出，层间用双缓冲传递颜色与表面；<code>render()</code> 统一委托 <code>render_layers()</code>，单多层行为一致。</div>
+      <div class="change"><code>liquidity/src/shaders/glass.wgsl</code> — 新增 <code>lower_surface_tex</code> 绑定，读取下层法线与高度；折射方向、深度、边缘光和高光使用耦合后的表面状态；fragment 同时输出最终颜色与当前层表面状态。</div>
+      <div class="change"><code>liquidity/tests/layers.rs</code> — 新增真实 GPU 回归测试：上层模糊必须反映合成后的下层颜色；下层只提供法线 / 高度时，上层折射也必须改变。</div>
+      <div class="change"><code>liquidity/Cargo.toml</code> — 测试增加 <code>pollster</code> 开发依赖。</div>
+      <div class="change"><code>liquidity-snapshot/src/main.rs</code> — 新增 <code>couple</code> 三层光学场景，用于检查 z0 / z1 / z2 的累积颜色与表面联动。</div>
+      <div class="change"><code>README.md</code> — 更新多层联动说明、<code>render()</code> 语义和性能数据。</div>
+      <div class="change"><code>web/</code> — 使用新管线重新编译 wasm-bindgen 生成物，并同步 <code>web/pkg</code>。</div>
+      <div class="change"><code>couple.png</code> — 本轮三层耦合验证图。</div>
+    </section>
+    <section>
+      <h2>验证结果</h2>
+      <div class="change"><code>cargo fmt --all -- --check</code> 通过。</div>
+      <div class="change"><code>cargo test --workspace</code> 通过：21 个测试全部通过，其中多层回归 2 个。</div>
+      <div class="change"><code>cargo clippy --workspace --all-targets -- -D warnings</code> 通过。</div>
+      <div class="change"><code>cargo check --workspace --all-targets</code> 通过。</div>
+      <div class="change">快照 <code>couple</code> / <code>dock</code> / <code>layers</code> / <code>ui</code> / <code>materials</code> 均成功渲染；三层场景中上层透镜可见地折射下层面板与背景圆。</div>
+      <div class="change"><code>bench</code> 场景（49 块玻璃、3 层）实测约 <b>17.7 ms/帧</b>；层数会线性增加累积模糊成本。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-13 16:53:53 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">参考小米澎湃 OS 4「柔光玻璃 / 光影跟随 / 内容自适应通透度」的公开口径，将网页首屏从偏磨砂的玻璃卡片改为更明确的液态折射：玻璃层保留真实位移折射，下层网格与色块在轮廓带内被弯折，中心保持清晰。同时收紧首屏层级与字号，避免文字重叠和横向溢出，并清理未引用的过程截图与临时探针文件。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>web/liquid-glass.html</code> — 为首屏内容层增加层级隔离与暗色衬底，隐藏会与主标题重叠的卡片文字，修复桌面与移动端横向溢出。</div>
+      <div class="change"><code>web/liquid-glass.html</code> — 提高 Hyalite 折射参数：默认折射强度 100%、模糊降到 3px、透镜斜面宽度与厚度加大、边缘高光与色散更明显，让下层内容在玻璃边缘出现可见的液态弯折。</div>
+      <div class="change"><code>web/liquid-glass.html</code> — 调整 Regular / Clear 材质映射与滑杆默认值，Regular 更厚、更明显，Clear 更透、更依赖内容折射；补充内联 SVG favicon，消除浏览器控制台 404。</div>
+      <div class="change"><code>output/playwright/</code> — 仅保留最终桌面与移动端验收截图，删除过程图、重复图和旧临时测试截图。</div>
+      <div class="change"><code>web/_refraction-probe.html</code>、<code>web/_liquid-test*.html</code>、根目录旧预览图 — 删除未被 README 或页面引用的临时探针与过程图片，减少空间占用。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>

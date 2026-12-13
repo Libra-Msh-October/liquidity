@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23d9ff7a'/%3E%3Cstop offset='1' stop-color='%237ac9ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='7' width='24' height='18' rx='9' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <title>Liquidity · Liquid Glass Lab</title>
+  <style>
+    :root {
+      --ink: #f5f2e9;
+      --ink-soft: rgba(245, 242, 233, .64);
+      --ink-faint: rgba(245, 242, 233, .38);
+      --lime: #d9ff7a;
+      --coral: #ff7a6d;
+      --blue: #7ac9ff;
+      --violet: #bd9cff;
+      --shadow: 0 34px 90px rgba(2, 5, 15, .58), 0 10px 28px rgba(2, 5, 15, .3);
+      --optical: .68;
+      --specular: .68;
+      --tint-layer: linear-gradient(135deg, rgba(217,255,122,.12), rgba(255,255,255,.025) 52%, rgba(255,255,255,.015));
+      --ease: cubic-bezier(.2, .8, .2, 1);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: var(--sans);
+      background: #070b17;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 8% 12%, rgba(217,255,122,.38), transparent 30%), radial-gradient(circle at 84% 18%, rgba(122,201,255,.42), transparent 32%), radial-gradient(circle at 82% 82%, rgba(189,156,255,.4), transparent 36%), linear-gradient(135deg, #070b17 0%, #131b35 48%, #09101f 100%);
+    }
+    .ambient::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+      background-size: 84px 84px;
+      mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 84%, transparent);
+    }
+    .ambient::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 900px;
+      height: 900px;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: 50%;
+      box-shadow: 0 0 0 90px rgba(255,255,255,.018), 0 0 0 180px rgba(255,255,255,.012);
+      pointer-events: none;
+    }
+    .orb { position: absolute; width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 0 30px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.32); background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.025)); }
+    .orb.one { left: 12%; top: 18%; }
+    .orb.two { right: 14%; top: 24%; width: 16px; height: 16px; }
+    .orb.three { left: 20%; bottom: 24%; width: 14px; height: 14px; }
+    .orb.four { right: 22%; bottom: 19%; width: 20px; height: 20px; }
+    .shell { position: relative; z-index: 2; width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 84px; }
+    .hero { position: relative; min-height: min(690px, 78vh); display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(400px, .98fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: 24px 0 40px; overflow: clip; }
+    .hero-content { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: 44px; background: #0a1120; }
+    .hero-content::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px), radial-gradient(circle at 18% 18%, rgba(217,255,122,.3), transparent 24%), radial-gradient(circle at 82% 16%, rgba(122,201,255,.32), transparent 26%), radial-gradient(circle at 84% 82%, rgba(189,156,255,.3), transparent 28%), radial-gradient(circle at 20% 84%, rgba(255,122,109,.24), transparent 24%); background-size: 34px 34px, 34px 34px, auto, auto, auto, auto; }
+    .hero-content::after { content: ""; position: absolute; inset: 0; background-image: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.13) 42.2%, transparent 42.8%), linear-gradient(115deg, transparent 58%, rgba(217,255,122,.18) 58.2%, transparent 58.8%), linear-gradient(115deg, transparent 71%, rgba(122,201,255,.16) 71.2%, transparent 71.8%); mask-image: linear-gradient(to bottom, transparent, #000 26%, #000 82%, transparent); }
+    .hero-word { position: absolute; left: 50%; top: 63%; width: 130%; transform: translate(-50%, -50%) rotate(-6deg); color: rgba(255,255,255,.08); font: 800 clamp(48px, 5.4vw, 88px)/1 var(--sans); letter-spacing: .12em; white-space: nowrap; pointer-events: none; }
+    .hero-shape { position: absolute; border-radius: 50%; filter: blur(.2px); }
+    .hero-shape.one { left: 7%; top: 13%; width: 170px; height: 170px; background: radial-gradient(circle at 35% 30%, #f4ffe0, #d9ff7a 28%, #7ac9ff 72%, #4b7dff); box-shadow: 0 30px 70px rgba(122,201,255,.22); }
+    .hero-shape.two { right: 9%; top: 10%; width: 128px; height: 128px; background: radial-gradient(circle at 30% 25%, #fff0ec, #ff7a6d 32%, #bd9cff 78%, #6d5cff); box-shadow: 0 26px 60px rgba(189,156,255,.24); }
+    .hero-shape.three { right: 16%; bottom: 9%; width: 196px; height: 196px; background: radial-gradient(circle at 65% 25%, #fff4d4, #ffd66e 30%, #ff7a6d 74%, #d94f68); box-shadow: 0 30px 70px rgba(255,122,109,.2); }
+    .hero-shape.four { left: 13%; bottom: 14%; width: 116px; height: 116px; background: radial-gradient(circle at 35% 30%, #e8fbff, #7ac9ff 34%, #6f7cff 82%); box-shadow: 0 24px 58px rgba(111,124,255,.22); }
+    .hero-ring { position: absolute; width: 250px; height: 250px; border: 1.5px solid rgba(255,255,255,.28); border-radius: 50%; left: 39%; top: 44%; transform: translate(-50%, -50%); box-shadow: inset 0 0 40px rgba(255,255,255,.08); }
+    .hero-copy, .stage { position: relative; z-index: 1; }
+    .hero-copy::before { content: ""; position: absolute; z-index: -1; inset: -18px -22px; border-radius: 34px; background: linear-gradient(105deg, rgba(5,9,20,.94) 0%, rgba(5,9,20,.86) 58%, rgba(5,9,20,.42) 100%); box-shadow: 0 30px 80px rgba(3,6,16,.28); filter: blur(1px); pointer-events: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 26px; color: var(--ink-soft); font: 600 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--lime); box-shadow: 0 0 14px rgba(217,255,122,.8); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 680px; margin-bottom: 22px; font-size: clamp(50px, 4.6vw, 72px); font-weight: 680; line-height: 1.02; letter-spacing: -.055em; white-space: nowrap; }
+    h1 .thin { font-weight: 260; color: rgba(245,242,233,.82); }
+    h1 .accent { color: var(--lime); }
+    .lede { max-width: 620px; margin-bottom: 30px; color: var(--ink-soft); font-size: 15px; line-height: 1.85; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .text-button { position: relative; min-height: 42px; padding: 0 18px; border: 0; border-radius: 21px; background: transparent; cursor: pointer; font-size: 13px; font-weight: 620; letter-spacing: .02em; transition: transform 220ms var(--ease), background 220ms ease, color 220ms ease; }
+    .text-button:hover { transform: translateY(-2px); }
+    .text-button:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+    .text-button.primary { background: var(--ink); color: #101522; }
+    .text-button.ghost { border: 1px solid rgba(255,255,255,.18); color: var(--ink-soft); }
+    .hero-meta { display: flex; flex-wrap: wrap; color: var(--ink-faint); font: 500 11px/1.5 var(--mono); letter-spacing: .04em; }
+    .hero-meta span { padding: 0 18px; border-left: 1px solid rgba(255,255,255,.12); }
+    .hero-meta span:first-child { padding-left: 0; border-left: 0; }
+    .hero-meta b { color: rgba(245,242,233,.72); font-weight: 600; }
+    .stage { position: relative; min-height: 460px; display: grid; align-items: center; justify-items: center; }
+    .liquid-panel { position: relative; width: min(480px, 100%); aspect-ratio: 5 / 4; min-height: 360px; border-radius: 42px; border: 1px solid rgba(255,255,255,.28); background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.018)); box-shadow: var(--hyalite-edge, 0 38px 90px rgba(2,5,15,.42)); isolation: isolate; backdrop-filter: var(--hyalite, blur(4px) contrast(1.12) brightness(1.04) saturate(1.18)); -webkit-backdrop-filter: var(--hyalite, blur(4px) contrast(1.12) brightness(1.04) saturate(1.18)); }
+    .liquid-panel .tint-overlay { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--tint-layer); pointer-events: none; opacity: .1; }
+    .liquid-caption { position: absolute; left: 28px; top: 24px; z-index: 2; color: rgba(255,255,255,.92); font-size: 13px; font-weight: 680; letter-spacing: -.01em; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+    .liquid-caption span { display: block; margin-top: 7px; color: rgba(255,255,255,.64); font: 500 10px/1.4 var(--mono); letter-spacing: .04em; }
+    .liquid-panel .spec { position: absolute; z-index: 1; width: 170px; height: 88px; border-radius: 28px; background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02)); box-shadow: 0 20px 46px rgba(0,0,0,.1); pointer-events: none; opacity: .45; }
+    .liquid-panel .spec.one { right: 26px; top: 26px; }
+    .liquid-panel .spec.two { display: none; left: 26px; bottom: 118px; width: 126px; height: 12px; border-radius: 10px; }
+    .dock { position: absolute; z-index: 3; left: 28px; right: 28px; bottom: 28px; width: auto; height: 86px; border-radius: 30px; border: 1px solid rgba(255,255,255,.52); background: linear-gradient(135deg, rgba(255,255,255,.045), rgba(255,255,255,.012)); box-shadow: var(--hyalite-edge, var(--shadow)); cursor: grab; touch-action: none; isolation: isolate; backdrop-filter: var(--hyalite, blur(3px) contrast(1.1) brightness(1.03) saturate(1.16)); -webkit-backdrop-filter: var(--hyalite, blur(3px) contrast(1.1) brightness(1.03) saturate(1.16)); transition: border-radius 380ms var(--ease), transform 380ms var(--ease), box-shadow 380ms ease, background 380ms ease; }
+    .dock-content { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; background: linear-gradient(120deg, rgba(255,255,255,.035), rgba(255,255,255,.008)); pointer-events: none; }
+    .dock-content::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.22) 1px, transparent 1px); background-size: 16px 16px; }
+    .dock-content span { position: absolute; display: block; border-radius: 12px; background: rgba(255,255,255,.2); box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+    .dock-content .c1 { width: 86px; height: 14px; left: 22px; top: 18px; background: linear-gradient(90deg, rgba(217,255,122,.65), rgba(122,201,255,.55)); }
+    .dock-content .c2 { width: 126px; height: 12px; left: 34px; top: 44px; background: rgba(255,255,255,.22); }
+    .dock-content .c3 { width: 68px; height: 10px; left: 24px; top: 68px; background: rgba(255,255,255,.16); }
+    .dock-content .p1 { right: 24px; top: 18px; width: 92px; height: 60px; border-radius: 18px; background: linear-gradient(135deg, rgba(189,156,255,.66), rgba(255,122,109,.55)); }
+    .dock-content .p2 { right: 30px; top: 58px; width: 64px; height: 10px; background: rgba(255,255,255,.18); }
+    .dock-content .p3 { right: 28px; top: 76px; width: 48px; height: 8px; background: rgba(255,255,255,.14); }
+    .dock::before { content: none; }
+    .dock::after { content: none; }
+    .dock .tint-overlay { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--tint-layer); pointer-events: none; mix-blend-mode: screen; opacity: .28; }
+    .dock.dragging { cursor: grabbing; border-radius: 44px; transform: translateY(-8px) scale(1.015); box-shadow: var(--hyalite-edge, 0 36px 84px rgba(4,7,18,.52)); }
+    .dock-items { position: relative; z-index: 3; height: 100%; display: flex; align-items: center; justify-content: space-evenly; gap: 4px; }
+    .dock-item { width: 68px; height: 68px; display: grid; place-items: center; border: 0; border-radius: 22px; background: transparent; cursor: pointer; transform: translateY(0) scale(1); transition: transform 280ms var(--ease), background 220ms ease; }
+    .dock-item:hover { transform: translateY(-7px) scale(1.08); background: rgba(255,255,255,.12); }
+    .dock-item:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .dock-item svg { width: 30px; height: 30px; overflow: visible; }
+    .dock-item .label { display: none; position: absolute; bottom: -27px; color: var(--ink-soft); font: 600 10px/1 var(--sans); letter-spacing: .1em; opacity: 0; transform: translateY(-3px); transition: opacity 180ms ease, transform 180ms ease; pointer-events: none; }
+    .dock-item:hover .label, .dock-item:focus-visible .label { opacity: 1; transform: translateY(0); }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin: 44px 0 26px; }
+    h2 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 52px); line-height: 1.02; letter-spacing: -.04em; }
+    .section-note { max-width: 520px; margin-bottom: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.75; text-align: right; }
+    .panel { position: relative; min-height: 420px; border-radius: 38px; border: 1px solid rgba(255,255,255,.38); background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.02)); box-shadow: var(--hyalite-edge, var(--shadow)); backdrop-filter: var(--hyalite, blur(8px) contrast(1.1) brightness(1.03) saturate(1.18)); -webkit-backdrop-filter: var(--hyalite, blur(8px) contrast(1.1) brightness(1.03) saturate(1.18)); overflow: hidden; }
+    .panel::before { content: none; }
+    .panel::after { content: none; }
+    .panel .tint-overlay { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--tint-layer); pointer-events: none; }
+    .panel-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 420px; }
+    .panel-side { padding: 28px 24px; border-right: 1px solid rgba(255,255,255,.1); background: rgba(7,11,23,.08); }
+    .panel-kicker { margin-bottom: 28px; color: var(--ink-faint); font: 600 10px/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .tabs { display: grid; gap: 8px; }
+    .tab { width: 100%; min-height: 42px; padding: 0 14px; border: 0; border-radius: 14px; background: transparent; cursor: pointer; color: var(--ink-soft); text-align: left; font-size: 13px; font-weight: 620; transition: background 220ms ease, color 220ms ease, transform 220ms var(--ease); }
+    .tab:hover { color: var(--ink); transform: translateX(3px); }
+    .tab[aria-selected="true"] { color: var(--ink); background: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 24px rgba(0,0,0,.12); }
+    .tab:focus-visible, .swatch:focus-visible, .switch input:focus-visible + .track { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .panel-main { padding: 28px; }
+    .page { display: none; }
+    .page.active { display: block; animation: page-in 320ms var(--ease) both; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .page h3 { margin-bottom: 9px; font-size: 22px; letter-spacing: -.02em; }
+    .page .sub { margin-bottom: 24px; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+    .control-list { display: grid; gap: 18px; }
+    .control { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.09); }
+    .control:last-child { border-bottom: 0; }
+    .control-label { color: var(--ink); font-size: 13px; font-weight: 650; }
+    .control-value { color: var(--ink-faint); font: 500 11px/1.5 var(--mono); }
+    input[type="range"] { width: 190px; height: 22px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--lime), rgba(255,255,255,.18)); }
+    input[type="range"]::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6.5px; appearance: none; -webkit-appearance: none; border: 1px solid rgba(255,255,255,.72); border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 0 0 5px rgba(255,255,255,.1), 0 5px 16px rgba(0,0,0,.3); }
+    input[type="range"]::-moz-range-track { height: 3px; border-radius: 3px; background: rgba(255,255,255,.18); }
+    input[type="range"]::-moz-range-progress { height: 3px; border-radius: 3px; background: var(--lime); }
+    input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 1px solid rgba(255,255,255,.72); border-radius: 50%; background: rgba(255,255,255,.9); }
+    .switch { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 12px; }
+    .switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .switch .track { position: relative; width: 42px; height: 24px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.1); transition: background 220ms ease, border-color 220ms ease; }
+    .switch .track::after { content: ""; position: absolute; left: 3px; top: 2px; width: 18px; height: 18px; border-radius: 50%; background: rgba(255,255,255,.86); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform 220ms var(--ease), background 220ms ease; }
+    .switch input:checked + .track { background: rgba(217,255,122,.28); border-color: rgba(217,255,122,.52); }
+    .switch input:checked + .track::after { transform: translateX(18px); background: var(--lime); }
+    .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 3px; border: 1px solid rgba(255,255,255,.18); border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+    .segmented button { min-height: 34px; border: 0; border-radius: 13px; background: transparent; color: var(--ink-soft); cursor: pointer; font-size: 12px; font-weight: 650; transition: background 220ms ease, color 220ms ease, box-shadow 220ms ease; }
+    .segmented button[aria-pressed="true"] { color: var(--ink); background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 16px rgba(0,0,0,.12); }
+    .swatch { width: 32px; height: 32px; padding: 0; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; cursor: pointer; transition: transform 220ms var(--ease), box-shadow 220ms ease; }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px rgba(7,11,23,.9), 0 0 0 5px var(--lime); }
+    .save-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.1); }
+    .save-state { color: var(--ink-faint); font: 500 11px/1.5 var(--mono); }
+    .save-state.dirty { color: var(--lime); }
+    .save-button { min-width: 96px; }
+    .save-button[disabled] { opacity: .45; cursor: not-allowed; }
+    .code-card { margin-top: 18px; padding: 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 22px; background: rgba(4,8,18,.42); overflow: auto; }
+    .code-card pre { margin: 0; color: rgba(245,242,233,.82); font: 11px/1.7 var(--mono); white-space: pre; }
+    .code-card .keyword { color: var(--lime); }
+    .code-card .string { color: #9fd9ff; }
+    .code-card .comment { color: rgba(245,242,233,.34); }
+    .demos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .demo { position: relative; min-height: 280px; overflow: hidden; border-radius: 30px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.055); box-shadow: 0 22px 58px rgba(2,5,15,.42); backdrop-filter: blur(6px) contrast(1.1) brightness(1.03) saturate(1.16); -webkit-backdrop-filter: blur(6px) contrast(1.1) brightness(1.03) saturate(1.16); }
+    .demo-bg { position: absolute; inset: 0; z-index: 0; background-color: rgba(5,9,20,.38); background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px), radial-gradient(circle at 22% 24%, rgba(217,255,122,.32), transparent 28%), radial-gradient(circle at 78% 74%, rgba(122,201,255,.3), transparent 30%); background-size: 24px 24px, 24px 24px, auto, auto; }
+    .demo-bg::after { content: "REFRACTION"; position: absolute; left: 50%; top: 71%; transform: translate(-50%, -50%); color: rgba(255,255,255,.38); font: 800 34px/1 var(--sans); letter-spacing: .12em; white-space: nowrap; }
+    #demo-phone .demo-bg { background-image: linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(135deg, rgba(189,156,255,.28), rgba(255,122,109,.22)); background-size: 22px 22px, 22px 22px, auto; }
+    #demo-phone .demo-bg::after { content: "LIST / CONTENT"; top: 32%; font-size: 22px; }
+    #demo-slider .demo-bg { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.13) 0 2px, transparent 2px 12px), radial-gradient(circle at 72% 28%, rgba(217,255,122,.3), transparent 28%); }
+    #demo-slider .demo-bg::after { content: "OPTICAL SLIDER"; top: 76%; font-size: 22px; }
+    .demo::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(140deg, rgba(255,255,255,.6), rgba(255,255,255,.06) 58%, rgba(255,255,255,.18)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; z-index: 5; }
+    .demo h3 { position: absolute; left: 20px; top: 18px; z-index: 6; margin: 0; color: rgba(255,255,255,.94); font-size: 13px; letter-spacing: .02em; text-shadow: 0 2px 12px rgba(0,0,0,.42); }
+    .demo .demo-hint { position: absolute; left: 20px; bottom: 16px; z-index: 6; color: rgba(255,255,255,.72); font: 500 10px/1.4 var(--mono); letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    .bubble, .phone-card, .slider-fill, .slider-thumb, .demo-icon, .play-shape { position: absolute; will-change: transform; }
+    .bubble { left: 50%; top: 58%; width: 130px; height: 130px; z-index: 4; border: 1px solid rgba(255,255,255,.72); border-radius: 48% 52% 54% 46% / 46% 48% 52% 54%; background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.04)); box-shadow: var(--hyalite-edge, 22px 28px 48px rgba(0,0,0,.3)); backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); -webkit-backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); animation: bubble-drift 8s ease-in-out infinite alternate; }
+    @keyframes bubble-drift { 0% { transform: translate(-50%, -50%) rotate(-3deg) scale(1); } 100% { transform: translate(-48%, -53%) rotate(5deg) scale(1.06); } }
+    .phone { position: absolute; left: 20px; right: 20px; top: 42px; bottom: 122px; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 8px; border-radius: 28px; border: 1px solid rgba(255,255,255,.2); background: rgba(4,8,18,.3); overflow: hidden; }
+    .phone::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(122,201,255,.3), transparent 42%), repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 18px); }
+    .phone-row { position: relative; z-index: 1; width: calc(100% - 24px); height: 38px; margin: 0 12px; padding: 0 13px; display: flex; align-items: center; gap: 10px; border-radius: 15px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.76); font-size: 11px; }
+    .phone-row .dot { width: 18px; height: 18px; border-radius: 7px; background: linear-gradient(135deg, var(--coral), var(--violet)); }
+    .phone-row:nth-child(3) .dot { background: linear-gradient(135deg, var(--lime), #6edcff); }
+    .phone-row:nth-child(4) .dot { background: linear-gradient(135deg, #ffd66e, var(--coral)); }
+    .phone-card { left: 18px; right: 18px; bottom: 22px; z-index: 6; height: 88px; border-radius: 28px; border: 1px solid rgba(255,255,255,.62); background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.03)); box-shadow: var(--hyalite-edge, 0 24px 54px rgba(0,0,0,.38)); backdrop-filter: var(--hyalite, blur(6px) contrast(1.18) brightness(1.08) saturate(1.24)); -webkit-backdrop-filter: var(--hyalite, blur(6px) contrast(1.18) brightness(1.08) saturate(1.24)); }
+    .phone-card .tint-overlay { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--tint-layer); pointer-events: none; }
+    .phone-card::before { content: ""; position: absolute; left: 20px; right: 20px; top: 23px; height: 9px; border-radius: 10px; background: rgba(255,255,255,.86); box-shadow: 0 14px 0 rgba(255,255,255,.28); }
+    .slider-track { position: absolute; left: 28px; right: 28px; top: 50%; z-index: 4; height: 34px; transform: translateY(-50%); border-radius: 17px; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.065); box-shadow: var(--hyalite-edge, 0 18px 40px rgba(0,0,0,.3)); backdrop-filter: var(--hyalite, blur(5px) contrast(1.16) brightness(1.06) saturate(1.2)); -webkit-backdrop-filter: var(--hyalite, blur(5px) contrast(1.16) brightness(1.06) saturate(1.2)); }
+    .slider-track .tint-overlay { position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: var(--tint-layer); pointer-events: none; }
+    .slider-fill { left: 0; top: 0; width: 58%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(217,255,122,.42), rgba(122,201,255,.36)); box-shadow: inset 0 1px 0 rgba(255,255,255,.44); transition: width 220ms var(--ease); }
+    .slider-thumb { left: 58%; top: 50%; z-index: 5; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.78); border-radius: 50%; background: linear-gradient(135deg, rgba(255,255,255,.9), rgba(255,255,255,.42)); box-shadow: var(--hyalite-edge, 0 10px 24px rgba(0,0,0,.34)); backdrop-filter: var(--hyalite, blur(2px) contrast(1.1) brightness(1.04)); -webkit-backdrop-filter: var(--hyalite, blur(2px) contrast(1.1) brightness(1.04)); transform: translate(-50%, -50%); cursor: ew-resize; touch-action: none; transition: left 180ms var(--ease), transform 180ms var(--ease); }
+    .slider-thumb:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .slider-value { position: absolute; right: 34px; bottom: 30px; z-index: 6; color: rgba(255,255,255,.9); font: 600 18px/1 var(--mono); text-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    .demo-icons { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-content: center; justify-items: center; gap: 18px; padding: 48px 0 38px; }
+    .demo-icon { position: relative; width: 52px; height: 52px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.58); border-radius: 44% 56% 52% 48% / 52% 46% 54% 48%; background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.03)); box-shadow: 0 16px 30px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.68); backdrop-filter: blur(4px) contrast(1.14) brightness(1.08); -webkit-backdrop-filter: blur(4px) contrast(1.14) brightness(1.08); cursor: pointer; transition: transform 260ms var(--ease); }
+    .demo-icon:nth-child(2n) { border-radius: 56% 44% 48% 52% / 46% 54% 46% 54%; }
+    .demo-icon:hover { transform: translateY(-7px) rotate(5deg) scale(1.08); }
+    .demo-icon svg { width: 24px; height: 24px; }
+    .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 26px; color: var(--ink-faint); font: 500 10px/1.6 var(--mono); letter-spacing: .02em; }
+    .footer a { color: inherit; }
+    .filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; grid-template-areas: "copy" "stage" "content"; min-height: 0; gap: 14px; padding-bottom: 8px; }
+      .hero-copy { grid-area: copy; }
+      .stage { grid-area: stage; }
+      .hero-content { grid-area: content; }
+      .hero-content { position: relative; left: auto; right: auto; top: auto; bottom: auto; min-height: 180px; margin-top: 0; border-radius: 34px; }
+      .hero-word { width: 150%; font-size: clamp(34px, 9vw, 54px); }
+      .hero-shape.one { width: 120px; height: 120px; }
+      .hero-shape.two { width: 92px; height: 92px; }
+      .hero-shape.three { width: 136px; height: 136px; }
+      .hero-shape.four { width: 84px; height: 84px; }
+      .hero-ring { width: 180px; height: 180px; }
+      .stage { min-height: 320px; }
+      .liquid-panel { width: 100%; min-height: 320px; border-radius: 34px; }
+      .dock { left: 18px; right: 18px; bottom: 18px; height: 76px; border-radius: 26px; }
+      .dock-item { width: 58px; height: 58px; }
+      .panel-grid { grid-template-columns: 1fr; }
+      .panel-side { padding: 18px 20px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+      .tabs { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .tab { min-height: 38px; padding: 0 10px; text-align: center; }
+      .panel-main { padding: 22px 20px; }
+      .demos { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; margin-top: 20px; }
+      .section-note { text-align: left; }
+      .footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 24px, 1180px); padding-top: 16px; }
+      .hero-content { min-height: 190px; border-radius: 28px; }
+      h1 { font-size: clamp(44px, 14vw, 70px); }
+      .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .text-button { width: 100%; }
+      .hero-meta span { width: 50%; padding: 5px 10px; }
+      .stage { min-height: 280px; }
+      .liquid-panel { min-height: 290px; border-radius: 30px; }
+      .dock { left: 12px; right: 12px; bottom: 14px; height: 68px; border-radius: 24px; }
+      .dock.dragging { border-radius: 34px; }
+      .dock-items { justify-content: space-between; padding: 0 6px; }
+      .dock-item { width: 52px; height: 52px; border-radius: 18px; }
+      .dock-item svg { width: 26px; height: 26px; }
+      .dock-item .label { display: none; }
+      .panel, .demo { border-radius: 28px; }
+      .tabs { grid-template-columns: 1fr; }
+      .control { grid-template-columns: 1fr; gap: 8px; }
+      input[type="range"] { width: 100%; }
+      .save-row { align-items: stretch; flex-direction: column; }
+      .save-button { width: 100%; }
+      .phone { left: 12px; right: 12px; top: 36px; bottom: 112px; gap: 7px; }
+      .phone-row { width: calc(100% - 20px); height: 36px; margin: 0 10px; font-size: 10px; }
+      .phone-card { left: 12px; right: 12px; bottom: 18px; height: 82px; }
+      .bubble { width: 104px; height: 104px; }
+      .demo-icons { padding: 42px 0 30px; }
+      .demo-icon { width: 46px; height: 46px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span class="orb one"></span><span class="orb two"></span><span class="orb three"></span><span class="orb four"></span></div>
+  <main class="shell">
+    <header class="hero">
+      <div class="hero-content" aria-hidden="true">
+        <span class="hero-shape one"></span>
+        <span class="hero-shape two"></span>
+        <span class="hero-shape three"></span>
+        <span class="hero-shape four"></span>
+        <span class="hero-ring"></span>
+        <span class="hero-word">LIQUID / REFRACTION / CONTENT / GLASS / FLOW</span>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow">Liquidity / Web Lab · 001</div>
+        <h1>会<span class="thin">折射</span>的玻璃。<br><span class="accent">Liquid Glass.</span></h1>
+        <p class="lede">不是加一层模糊。近透明玻璃浮在内容之上，靠背景透射、边缘高光、内阴影和动态光学中心工作。拖动玻璃、移动指针，看内容从玻璃下面被抬起来。</p>
+        <div class="hero-actions">
+          <button class="text-button primary" type="button" data-goto="control-center">进入控制中心</button>
+          <button class="text-button ghost" type="button" data-goto="demos">查看三个演示</button>
+        </div>
+        <div class="hero-meta"><span>lensing <b>edge</b></span><span>highlight <b>specular</b></span><span>refraction <b id="hero-blur-meta">4 px</b></span><span>motion <b>fluid</b></span></div>
+      </div>
+      <div class="stage">
+        <div class="liquid-panel" id="liquid-panel">
+          <div class="tint-overlay" aria-hidden="true"></div>
+          <div class="liquid-caption">Liquid lens<span>REAL REFRACTION / EDGE LIGHT</span></div>
+          <div class="spec one" aria-hidden="true"></div>
+          <div class="spec two" aria-hidden="true"></div>
+          <div class="dock" id="dock" tabindex="0" role="group" aria-label="可拖拽的液态玻璃控制条" style="--lx:32%; --ly:18%">
+            <div class="tint-overlay" aria-hidden="true"></div>
+            <div class="dock-content" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="p1"></span><span class="p2"></span><span class="p3"></span></div>
+            <div class="dock-items">
+              <button class="dock-item" type="button" aria-label="消息"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.8h16v10.4H9.4L4 19.5V5.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".62" /></svg><span class="label">消息</span></button>
+              <button class="dock-item" type="button" aria-label="音乐"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18.2V7.5l9-2v10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="6.8" cy="18.2" r="2.5" stroke="currentColor" stroke-width="1.5" /><circle cx="15.8" cy="15.9" r="2.5" stroke="currentColor" stroke-width="1.5" /></svg><span class="label">音乐</span></button>
+              <button class="dock-item" type="button" aria-label="相机"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5h3l1.5-2.2h7L17 8.5h3v9.8H4V8.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><circle cx="12" cy="13.2" r="3.4" stroke="currentColor" stroke-width="1.5" /></svg><span class="label">相机</span></button>
+              <button class="dock-item" type="button" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" /><path d="M19.2 14.2a7.6 7.6 0 0 0 0-4.4l1.8-1.4-1.7-3-2.1 1a7.7 7.7 0 0 0-3.8-2.2L13 2h-2l-.4 2.2a7.7 7.7 0 0 0-3.8 2.2l-2.1-1-1.7 3L4.8 9.8a7.6 7.6 0 0 0 0 4.4l-1.8 1.4 1.7 3 2.1-1a7.7 7.7 0 0 0 3.8 2.2l.4 2.2h2l.4-2.2a7.7 7.7 0 0 0 3.8-2.2l2.1 1 1.7-3-1.8-1.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg><span class="label">设置</span></button>
+              <button class="dock-item" type="button" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /><circle cx="19" cy="12" r="1.8" fill="currentColor" /></svg><span class="label">更多</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section id="control-center" aria-labelledby="control-title">
+      <div class="section-head"><div><div class="eyebrow">Control Center</div><h2 id="control-title">调光，调折射。</h2></div><p class="section-note">所有参数实时改变玻璃光学层。把边缘光学强度拉高，轮廓高光和内阴影会更明显；把模糊降下来，就更接近 Clear 材质。</p></div>
+      <div class="panel">
+        <div class="tint-overlay" aria-hidden="true"></div>
+        <div class="panel-grid">
+          <aside class="panel-side" aria-label="控制中心导航"><div class="panel-kicker">LIQUID / CONTROL</div><div class="tabs" role="tablist" aria-label="控制中心页面"><button class="tab" id="tab-settings" type="button" role="tab" aria-selected="true" aria-controls="page-settings" data-page="settings">设置</button><button class="tab" id="tab-editor" type="button" role="tab" aria-selected="false" aria-controls="page-editor" data-page="editor" tabindex="-1">编辑</button><button class="tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="page-code" data-page="code" tabindex="-1">代码</button></div></aside>
+          <div class="panel-main">
+            <section class="page active" id="page-settings" role="tabpanel" aria-labelledby="tab-settings">
+              <h3>设置</h3><p class="sub">控制条与面板共用同一套光学状态。改动会标记为未保存，只有点击保存才会进入稳定态。</p>
+              <div class="control"><span><span class="control-label">材质</span><br><span class="control-value">Regular / Clear</span></span><div class="segmented" role="group" aria-label="Liquid Glass 材质"><button type="button" data-variant="regular" aria-pressed="true">Regular</button><button type="button" data-variant="clear" aria-pressed="false">Clear</button></div></div>
+              <div class="control-list">
+                <label class="control" for="blur"><span><span class="control-label">高斯模糊</span><br><span class="control-value" id="blur-value">3 px</span></span><input id="blur" type="range" min="0" max="36" step="1" value="3" /></label>
+                <label class="control" for="refraction"><span><span class="control-label">边缘光学强度</span><br><span class="control-value" id="refraction-value">100%</span></span><input id="refraction" type="range" min="0" max="100" step="1" value="100" /></label>
+                <label class="control" for="saturation"><span><span class="control-label">背景饱和度</span><br><span class="control-value" id="saturation-value">1.28×</span></span><input id="saturation" type="range" min=".8" max="1.8" step=".02" value="1.28" /></label>
+                <div class="control"><span><span class="control-label">边缘色散</span><br><span class="control-value">subtle RGB split</span></span><label class="switch"><input id="dispersion" type="checkbox" checked /><span class="track"></span><span>开启</span></label></div>
+                <div class="control"><span><span class="control-label">高光</span><br><span class="control-value">top-left specular rim</span></span><label class="switch"><input id="highlight" type="checkbox" checked /><span class="track"></span><span>开启</span></label></div>
+                <div class="control"><span><span class="control-label">着色</span><br><span class="control-value">low tint</span></span><div class="swatches" role="group" aria-label="玻璃着色"><button class="swatch" type="button" style="background:#d9ff7a" data-tint="#d9ff7a" aria-pressed="true" aria-label="青柠"></button><button class="swatch" type="button" style="background:#7ac9ff" data-tint="#7ac9ff" aria-pressed="false" aria-label="蓝"></button><button class="swatch" type="button" style="background:#bd9cff" data-tint="#bd9cff" aria-pressed="false" aria-label="紫"></button><button class="swatch" type="button" style="background:#ff7a6d" data-tint="#ff7a6d" aria-pressed="false" aria-label="珊瑚"></button></div></div>
+              </div>
+              <div class="save-row"><span class="save-state" id="save-state">已保存 · 12:00:00</span><button class="text-button primary save-button" id="save" type="button" disabled>保存设置</button></div>
+            </section>
+            <section class="page" id="page-editor" role="tabpanel" aria-labelledby="tab-editor" tabindex="0">
+              <h3>编辑</h3><p class="sub">内容保持不透明，只有控制条、面板和控件是玻璃。图标、进度和背景都直接受状态影响。</p>
+              <div class="control-list">
+                <label class="control" for="radius"><span><span class="control-label">圆角曲率</span><br><span class="control-value" id="radius-value">34 px</span></span><input id="radius" type="range" min="18" max="48" step="1" value="34" /></label>
+                <label class="control" for="progress"><span><span class="control-label">玻璃厚度</span><br><span class="control-value" id="progress-value">72%</span></span><input id="progress" type="range" min="20" max="100" step="1" value="72" /></label>
+                <div class="control"><span><span class="control-label">背景</span><br><span class="control-value">aurora / grid</span></span><div class="swatches" role="group" aria-label="背景主题"><button class="swatch" type="button" style="background:linear-gradient(135deg,#d9ff7a,#7ac9ff,#bd9cff)" data-bg="aurora" aria-pressed="true" aria-label="极光"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#111827,#334155)" data-bg="graphite" aria-pressed="false" aria-label="石墨"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#ff7a6d,#ffd66e)" data-bg="sunset" aria-pressed="false" aria-label="日落"></button></div></div>
+              </div>
+              <div class="save-row"><span class="save-state">编辑参数与光学参数一起保存</span><button class="text-button primary save-button" type="button">保存编辑</button></div>
+            </section>
+            <section class="page" id="page-code" role="tabpanel" aria-labelledby="tab-code" tabindex="0">
+              <h3>代码</h3><p class="sub">这是页面实际使用的方式：近透明底 + 背景模糊 + 边缘高光 + 内阴影 + 动态光斑，模拟 Regular / Clear 两种玻璃层。</p>
+              <div class="code-card" tabindex="0" aria-label="Liquid Glass 实现代码"><pre><code><span class="comment">// 1. 近透明底 + 背景模糊，保持内容可读</span>
+element.style.backdropFilter =
+  <span class="string">`blur(${blur}px) contrast(1.18) brightness(1.08) saturate(${sat})`</span>;
+<span class="comment">// 2. 上缘高光 + 下缘内阴影</span>
+element.style.boxShadow =
+  <span class="string">`0 34px 90px rgba(2,5,15,.58), inset 0 2px 2px rgba(255,255,255,.72)`</span>;
+<span class="comment">// 3. 指针位置驱动光学中心</span>
+element.style.setProperty(<span class="string">'--lx'</span>, pointer.x);
+element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code></pre></div>
+              <div class="save-row"><span class="save-state">只读预览 · 与运行状态同步</span><button class="text-button ghost" type="button" id="copy-code">复制片段</button></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="demos" aria-labelledby="demo-title">
+      <div class="section-head"><div><div class="eyebrow">Live demos</div><h2 id="demo-title">三种真实控件。</h2></div><p class="section-note">气泡跟随指针融合，手机列表被底部控制条折射，滑杆拖动时边缘光会跟着位置变化。三个演示都可直接操作。</p></div>
+      <div class="demos">
+        <div class="demo" id="demo-bubble"><div class="demo-bg"></div><h3>01 / 指针融合</h3><div class="bubble" id="bubble"></div><div class="demo-hint">移动指针 · 看玻璃弯向光标</div></div>
+        <div class="demo" id="demo-phone"><div class="demo-bg"></div><h3>02 / 手机控制条</h3><div class="phone" aria-hidden="true"><div class="phone-row"><span class="dot"></span>下午的散步计划</div><div class="phone-row"><span class="dot"></span>未读消息 · 3 条</div><div class="phone-row"><span class="dot"></span>玻璃渲染实验</div><div class="phone-row"><span class="dot"></span>日落照片集</div></div><div class="phone-card" id="phone-card"><div class="tint-overlay" aria-hidden="true"></div></div><div class="demo-hint">内容不透明 · 只有控制条是玻璃</div></div>
+        <div class="demo" id="demo-slider"><div class="demo-bg"></div><h3>03 / 光学滑杆</h3><div class="slider-track"><div class="tint-overlay" aria-hidden="true"></div><div class="slider-fill" id="slider-fill"></div><div class="slider-thumb" id="slider-thumb" role="slider" tabindex="0" aria-label="光学强度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"></div></div><div class="slider-value" id="slider-value">58</div><div class="demo-hint">拖动滑杆 · 实时改变边缘光学</div></div>
+      </div>
+    </section>
+    <footer class="footer"><span>LIQUIDITY / WEB LAB · <a href="https://github.com/VII-Cae/hyalite--liquid-glass" target="_blank" rel="noopener">折射引擎 Hyalite · MIT</a></span><span>REFRACTION · SPECULAR RIM · EDGE LENS · REDUCED MOTION</span></footer>
+  </main>
+
+  <script>
+    (() => {
+      const dock = document.getElementById('dock');
+      const liquidPanel = document.getElementById('liquid-panel');
+      const ambient = document.querySelector('.ambient');
+      const bubble = document.getElementById('bubble');
+      const panel = document.querySelector('.panel');
+      const phoneCard = document.getElementById('phone-card');
+      const sliderTrack = document.querySelector('.slider-track');
+      const glassElements = [liquidPanel, dock, panel, phoneCard, sliderTrack, bubble, document.getElementById('slider-thumb')].filter(Boolean);
+      const backgrounds = {
+        aurora: 'radial-gradient(circle at 8% 12%, rgba(217,255,122,.38), transparent 30%), radial-gradient(circle at 84% 18%, rgba(122,201,255,.42), transparent 32%), radial-gradient(circle at 82% 82%, rgba(189,156,255,.4), transparent 36%), linear-gradient(135deg, #070b17 0%, #131b35 48%, #09101f 100%)',
+        graphite: 'radial-gradient(circle at 18% 18%, rgba(148,163,184,.18), transparent 34%), radial-gradient(circle at 82% 76%, rgba(71,85,105,.28), transparent 42%), linear-gradient(135deg, #0f172a, #1e293b 52%, #020617)',
+        sunset: 'radial-gradient(circle at 12% 14%, rgba(255,122,109,.3), transparent 34%), radial-gradient(circle at 84% 78%, rgba(255,214,110,.25), transparent 40%), linear-gradient(135deg, #241024, #5b2333 50%, #150b18)',
+      };
+      const tints = {
+        '#d9ff7a': '217,255,122',
+        '#7ac9ff': '122,201,255',
+        '#bd9cff': '189,156,255',
+        '#ff7a6d': '255,122,109',
+      };
+      const state = {
+        blur: 3,
+        refraction: 100,
+        saturation: 1.28,
+        radius: 34,
+        progress: 72,
+        dispersion: true,
+        highlight: true,
+        tint: '#d9ff7a',
+        background: 'aurora',
+        variant: 'regular',
+        pointer: { x: .5, y: .5 },
+        savedAt: new Date(),
+        dirty: false,
+      };
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      window.applyHyaliteGlass = applyGlass;
+
+      function applyGlass() {
+        const tintRgb = tints[state.tint];
+        const tintLayer = state.dispersion
+          ? `linear-gradient(135deg, rgba(${tintRgb},.12), rgba(255,255,255,.025) 52%, rgba(255,255,255,.015))`
+          : `linear-gradient(135deg, rgba(${tintRgb},.08), rgba(255,255,255,.025))`;
+        const optical = state.refraction / 100;
+        const specular = state.highlight ? optical : 0;
+        document.documentElement.style.setProperty('--tint-layer', tintLayer);
+        dock.style.borderRadius = `${Math.max(22, Math.min(state.radius, 34))}px`;
+        liquidPanel.style.borderRadius = `${clamp(state.radius + 8, 28, 48)}px`;
+        if (window.Hyalite && Hyalite.supported()) {
+          const rect = liquidPanel.getBoundingClientRect();
+          const shortSide = Math.min(rect.width, rect.height);
+          const bevel = clamp(shortSide * (.34 + optical * .2), 42, 96);
+          const thickness = clamp(rect.height * (1.3 + optical * 2), 140, 360);
+          const hyaliteOpts = {
+            bevel: Math.round(bevel),
+            thickness: Math.round(thickness),
+            slope: state.variant === 'clear' ? 2.4 : 3.0,
+            shape: 'squircle',
+            blur: state.variant === 'clear' ? Math.max(0, state.blur * .08) : Math.max(.15, state.blur * .18),
+            dispersion: state.dispersion ? .8 + optical * 1.1 : 0,
+            shade: .28 + optical * .26,
+            rim: state.highlight ? 1.1 + optical * 1.2 : 0,
+            edge: state.highlight ? .24 + optical * .3 : 0,
+            edgeW: 14,
+            sat: state.saturation,
+          };
+          glassElements.forEach((element) => {
+            if (!element.dataset.hyaliteAttached) {
+              Hyalite.attach(element, hyaliteOpts);
+              element.dataset.hyaliteAttached = 'true';
+            }
+          });
+          Hyalite.setOpts(hyaliteOpts);
+        }
+        dock.style.setProperty('--optical', optical.toFixed(2));
+        dock.style.setProperty('--specular', specular.toFixed(2));
+        ambient.style.backgroundImage = backgrounds[state.background];
+        document.getElementById('blur-value').textContent = `${state.blur} px`;
+        document.getElementById('hero-blur-meta').textContent = `${Math.round(state.blur * .55)} px`;
+        document.getElementById('refraction-value').textContent = `${state.refraction}%`;
+        document.getElementById('saturation-value').textContent = `${state.saturation.toFixed(2)}×`;
+        document.getElementById('radius-value').textContent = `${state.radius} px`;
+        document.getElementById('progress-value').textContent = `${state.progress}%`;
+      }
+
+      function markDirty() {
+        state.dirty = true;
+        const saveState = document.getElementById('save-state');
+        const saveButton = document.getElementById('save');
+        saveState.textContent = '有未保存的改动';
+        saveState.classList.add('dirty');
+        saveButton.disabled = false;
+      }
+
+      function saveNow() {
+        state.savedAt = new Date();
+        state.dirty = false;
+        const saveState = document.getElementById('save-state');
+        const saveButton = document.getElementById('save');
+        saveState.textContent = `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
+        saveState.classList.remove('dirty');
+        saveButton.disabled = true;
+      }
+
+      function setPage(page) {
+        document.querySelectorAll('.tab').forEach((tab) => {
+          const active = tab.dataset.page === page;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        document.querySelectorAll('.page').forEach((panel) => panel.classList.toggle('active', panel.id === `page-${page}`));
+      }
+
+      document.querySelectorAll('.tab').forEach((tab) => tab.addEventListener('click', () => setPage(tab.dataset.page)));
+      document.querySelectorAll('[data-goto]').forEach((button) => button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.goto);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+
+      ['blur', 'refraction', 'saturation', 'radius', 'progress'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (event) => {
+          state[id] = Number(event.target.value);
+          markDirty();
+          applyGlass();
+        });
+      });
+      ['dispersion', 'highlight'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', (event) => {
+          state[id] = event.target.checked;
+          markDirty();
+          applyGlass();
+        });
+      });
+      document.querySelectorAll('[data-tint]').forEach((button) => button.addEventListener('click', () => {
+        state.tint = button.dataset.tint;
+        document.querySelectorAll('[data-tint]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        markDirty();
+        applyGlass();
+      }));
+      document.querySelectorAll('[data-bg]').forEach((button) => button.addEventListener('click', () => {
+        state.background = button.dataset.bg;
+        document.querySelectorAll('[data-bg]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        markDirty();
+        applyGlass();
+      }));
+      document.querySelectorAll('[data-variant]').forEach((button) => button.addEventListener('click', () => {
+        state.variant = button.dataset.variant;
+        document.querySelectorAll('[data-variant]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+        markDirty();
+        applyGlass();
+      }));
+      document.getElementById('save').addEventListener('click', saveNow);
+      document.querySelector('#page-editor .save-button').addEventListener('click', saveNow);
+      document.getElementById('copy-code').addEventListener('click', async (event) => {
+        const button = event.currentTarget;
+        try {
+          await navigator.clipboard.writeText(document.querySelector('.code-card code').innerText);
+          button.textContent = '已复制';
+        } catch {
+          button.textContent = '复制失败';
+        }
+        window.setTimeout(() => { button.textContent = '复制片段'; }, 1600);
+      });
+
+      let dockPointer = null;
+      let dockOffset = { x: 0, y: 0 };
+      dock.addEventListener('pointerdown', (event) => {
+        if (event.target.closest('.dock-item')) return;
+        dockPointer = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+        dock.classList.add('dragging');
+        dock.setPointerCapture(event.pointerId);
+      });
+      dock.addEventListener('pointermove', (event) => {
+        if (!dockPointer || event.pointerId !== dockPointer.pointerId) return;
+        dockOffset.x = clamp(dockOffset.x + event.clientX - dockPointer.startX, -80, 80);
+        dockOffset.y = clamp(dockOffset.y + event.clientY - dockPointer.startY, -48, 80);
+        dockPointer.startX = event.clientX;
+        dockPointer.startY = event.clientY;
+        dock.style.translate = `${dockOffset.x}px ${dockOffset.y}px`;
+      });
+      const endDockDrag = (event) => {
+        if (!dockPointer || event.pointerId !== dockPointer.pointerId) return;
+        dockPointer = null;
+        dock.classList.remove('dragging');
+      };
+      dock.addEventListener('pointerup', endDockDrag);
+      dock.addEventListener('pointercancel', endDockDrag);
+      dock.addEventListener('keydown', (event) => {
+        const step = event.shiftKey ? 16 : 6;
+        if (event.key === 'ArrowLeft') dockOffset.x = clamp(dockOffset.x - step, -80, 80);
+        else if (event.key === 'ArrowRight') dockOffset.x = clamp(dockOffset.x + step, -80, 80);
+        else if (event.key === 'ArrowUp') dockOffset.y = clamp(dockOffset.y - step, -48, 80);
+        else if (event.key === 'ArrowDown') dockOffset.y = clamp(dockOffset.y + step, -48, 80);
+        else return;
+        event.preventDefault();
+        dock.style.translate = `${dockOffset.x}px ${dockOffset.y}px`;
+      });
+
+      let lastPointerUpdate = 0;
+      window.addEventListener('pointermove', (event) => {
+        const rect = dock.getBoundingClientRect();
+        state.pointer.x = clamp((event.clientX - rect.left) / rect.width, -.2, 1.2);
+        state.pointer.y = clamp((event.clientY - rect.top) / rect.height, -.2, 1.2);
+        const now = performance.now();
+        if (window.Hyalite && now - lastPointerUpdate > 180) {
+          lastPointerUpdate = now;
+          glassElements.forEach((element) => Hyalite.refresh(element));
+        }
+      }, { passive: true });
+
+      const bubbleDemo = document.getElementById('demo-bubble');
+      bubbleDemo.addEventListener('pointermove', (event) => {
+        const rect = bubbleDemo.getBoundingClientRect();
+        bubble.style.left = `${clamp((event.clientX - rect.left) / rect.width, .1, .9) * 100}%`;
+        bubble.style.top = `${clamp((event.clientY - rect.top) / rect.height, .1, .9) * 100}%`;
+      });
+
+      const slider = document.getElementById('demo-slider');
+      const track = slider.querySelector('.slider-track');
+      const thumb = document.getElementById('slider-thumb');
+      const fill = document.getElementById('slider-fill');
+      const sliderValue = document.getElementById('slider-value');
+      let sliderDragging = false;
+      function setSliderValue(value) {
+        const next = clamp(Math.round(value), 0, 100);
+        thumb.style.left = `${next}%`;
+        fill.style.width = `${next}%`;
+        thumb.setAttribute('aria-valuenow', String(next));
+        sliderValue.textContent = String(next);
+        state.refraction = next;
+        document.getElementById('refraction').value = String(state.refraction);
+        document.getElementById('refraction-value').textContent = `${state.refraction}%`;
+        applyGlass();
+      }
+      function setSliderFromClientX(clientX) {
+        const rect = track.getBoundingClientRect();
+        setSliderValue(((clientX - rect.left) / rect.width) * 100);
+      }
+      thumb.addEventListener('pointerdown', (event) => {
+        sliderDragging = true;
+        thumb.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+      thumb.addEventListener('pointermove', (event) => { if (sliderDragging) setSliderFromClientX(event.clientX); });
+      thumb.addEventListener('pointerup', () => { sliderDragging = false; });
+      thumb.addEventListener('pointercancel', () => { sliderDragging = false; });
+      thumb.addEventListener('keydown', (event) => {
+        const current = Number(thumb.getAttribute('aria-valuenow'));
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') setSliderValue(current - 1);
+        else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') setSliderValue(current + 1);
+        else return;
+        event.preventDefault();
+      });
+      track.addEventListener('pointerdown', (event) => { if (event.target !== thumb) setSliderFromClientX(event.clientX); });
+
+      phoneCard.addEventListener('pointermove', (event) => {
+        const rect = phoneCard.getBoundingClientRect();
+        const x = clamp((event.clientX - rect.left) / rect.width, 0, 1);
+        phoneCard.style.transform = `translateY(-${Math.sin(x * Math.PI) * 8}px)`;
+      });
+      phoneCard.addEventListener('pointerleave', () => { phoneCard.style.transform = ''; });
+
+      window.addEventListener('resize', () => {
+        if (window.Hyalite) glassElements.forEach((element) => Hyalite.refresh(element));
+      }, { passive: true });
+      window.addEventListener('scroll', () => {
+        if (window.Hyalite) glassElements.forEach((element) => Hyalite.refresh(element));
+      }, { passive: true });
+
+      applyGlass();
+      document.getElementById('save-state').textContent = `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
+    })();
+  </script>
+  <script src="hyalite.js" defer onload="if (window.applyHyaliteGlass) window.applyHyaliteGlass()"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px;
+      background: #f5f7fa;
+      color: #263238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    header {
+      padding: 28px 32px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(135deg, #0067c0, #004e92);
+      color: white;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section {
+      padding: 26px 32px;
+      background: white;
+      border: 1px solid #e3e8ef;
+      border-top: 0;
+    }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change {
+      margin: 12px 0;
+      padding: 14px 16px;
+      border: 1px solid #e3e8ef;
+      border-radius: 9px;
+      background: #fbfcfe;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eef2f6;
+      font-family: Consolas, "SFMono-Regular", monospace;
+    }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-12 15:04:23 +08:00 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">
+        本轮在初版基础上补齐了两块：一是把 Web 端真正构建并打包通过（wasm32 target + wasm-bindgen，生成可加载的 js/wasm 包，浏览器端 WebGL2）；
+        二是实现 glass-on-glass —— 新增分层渲染 <code>render_layers</code>，按 z 逐层合成，高层玻璃折射已合成的低层玻璃（菜单浮在工具栏上的效果）。
+        同时补充分层场景截图、z 层测试与 README 说明。19 个测试、clippy、wasm 编译全部通过。
+      </p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/scene.rs</code> — 新增 <code>z_layers()</code>（去重升序的 z 层列表），供分层渲染使用。</div>
+      <div class="change"><code>liquidity/src/renderer.rs</code> — 新增 <code>render_layers</code>：按 z 分层，每层复制背景后只画该层玻璃（buffer 按 z 过滤 + scissor），以上一层输出作为下一层背景，实现玻璃折射玻璃；提取 <code>ensure_scratch</code> / <code>write_globals</code> / <code>write_glasses</code> / <code>copy_background_to</code> / <code>glass_pass</code> 辅助方法。</div>
+      <div class="change"><code>liquidity/src/shaders/copy.wgsl</code> — 背景复制 pass（上一轮已加，本轮纳入分层流程）。</div>
+      <div class="change"><code>liquidity/tests/scene.rs</code> — 新增 <code>z_layers_are_sorted_and_unique</code> 测试（现有 19 个测试全过）。</div>
+      <div class="change"><code>liquidity-demo/src/main.rs</code> — 改用 <code>render_layers</code>，演示默认开启 glass-on-glass。</div>
+      <div class="change"><code>liquidity-snapshot/src/main.rs</code> — 出图改用 <code>render_layers</code>；新增 <code>layers</code> 场景（Dock 在下、clear 透镜与菜单在上，展示玻璃折射玻璃）。</div>
+      <div class="change"><code>web/</code> — <code>frame()</code> 改用 <code>render_layers</code>；安装 wasm32 target 与 wasm-bindgen-cli 后完成真实打包，生成 <code>liquidity_web.js</code> / <code>liquidity_web_bg.wasm</code> 并放到页面可加载位置（index.html 引用）。</div>
+      <div class="change"><code>README.md</code> — 补充 <code>render_layers</code> 与玻璃在玻璃上的说明。</div>
+      <div class="change"><code>layers.png</code> — 分层渲染验证图，可见透镜边缘把下层 Dock 的影像折弯。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
+

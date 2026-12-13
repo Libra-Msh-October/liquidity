@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+exclude = ["web"]
+members = [
+    "liquidity",
+    "liquidity-demo",
+    "liquidity-snapshot",
+    "liquidity-egui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["墨杉徊"]
+repository = "https://github.com/Libra-Msh-October/liquidity.git"
+documentation = "https://github.com/Libra-Msh-October/liquidity#readme"
+keywords = ["wgpu", "graphics", "liquid-glass", "refraction", "ui"]
+categories = ["graphics", "rendering", "gui"]
+readme = "README.md"
+
+[workspace.dependencies]
+liquidity = { path = "liquidity", version = "0.1.0" }
+wgpu = "30"
+winit = "0.30"
+bytemuck = { version = "1", features = ["derive"] }
+pollster = "0.4"
+image = "0.25"
+

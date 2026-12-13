@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 18px;
+      background: #f5f7fa;
+      color: #263238;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    header {
+      padding: 28px 32px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(135deg, #0067c0, #004e92);
+      color: white;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section {
+      padding: 26px 32px;
+      background: white;
+      border: 1px solid #e3e8ef;
+      border-top: 0;
+    }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change {
+      margin: 12px 0;
+      padding: 14px 16px;
+      border: 1px solid #e3e8ef;
+      border-radius: 9px;
+      background: #fbfcfe;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #eef2f6;
+      font-family: Consolas, "SFMono-Regular", monospace;
+    }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-12 16:10:42 +08:00 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">
+        按反馈把效果从“静态折射”推进到真正的“液态”：着色器加入时间驱动的流场，整块玻璃的采样坐标随液体缓慢流动，
+        指针按压/拖拽产生扩散涟漪；同一容器内的形状用 smooth-union 长液颈并融为一体；材质扩展为亚克力、磨砂、烟熏、水晶、霜面五种
+        （厚度 / 内芯 / 流动 / gloss 参数化）。演示可按 G 循环七种材质，snapshot 新增 materials / flow / merge 三个场景。
+        19 个测试、clippy、wasm 编译全部通过。
+      </p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/material.rs</code> — 新增 <code>acrylic()</code>（亚克力板）、<code>frosted()</code>（磨砂）、<code>smoked()</code>（烟熏）、<code>crystal()</code>（水晶）、<code>frost()</code>（霜面）预设，复用已有的 flow / ripple / thickness / core / gloss 字段。</div>
+      <div class="change"><code>liquidity/src/shaders/glass.wgsl</code> — 新增 value noise 与流场 <code>flow_vec</code>：整块玻璃的采样坐标（含清晰与模糊两层）随时间漂移，画面在液体下流动；以指针为中心的交互涟漪；轮廓随液面轻微起伏；内芯按厚度混入；游动高光。</div>
+      <div class="change"><code>liquidity/src/shaders/glass.wgsl</code> — 片元改为“最上层胜出 + 同容器 smooth-union”：同容器且距离小于融合半径时用 <code>smin</code> 长出液颈并混合材质，不同层仍保持遮挡。</div>
+      <div class="change"><code>liquidity/src/scene.rs</code> — 场景累积 <code>time</code> 与平滑后的 <code>press</code>（pointer_down/up 驱动），并计入 update 的动画活跃度。</div>
+      <div class="change"><code>liquidity/src/renderer.rs</code> —  uniform 扩展 <code>surface</code>（时间 / 指针 / 按压）与材质新参数；玻璃数据写入容器 id 与融合半径（取容器 spacing 的一半）。</div>
+      <div class="change"><code>liquidity-demo/src/main.rs</code> — 按 <code>G</code> 在透镜上循环 regular/clear/acrylic/frosted/smoked/crystal/frost 七种材质，便于对比。</div>
+      <div class="change"><code>liquidity-snapshot/src/main.rs</code> — 新增 <code>materials</code>（五种材质并排）、<code>flow</code>（四帧横向拼接展示流动）、<code>merge</code>（容器内液颈融合）场景。</div>
+      <div class="change"><code>web/</code> — 随着色器更新重新编译并打包 wasm，生成 <code>liquidity_web.js</code> / <code>liquidity_web_bg.wasm</code>。</div>
+      <div class="change"><code>README.md</code> — 更新特性（流体表面 / 多材质 / 液态融合）、快照场景示例、G 键说明；基准更新为约 5.5 ms/帧。</div>
+      <div class="change"><code>materials.png</code>、<code>flow.png</code>、<code>merge.png</code> — 本轮验证与展示图，README 引用。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
+

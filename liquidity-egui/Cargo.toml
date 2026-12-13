@@ -1,0 +1,22 @@
+[package]
+name = "liquidity-egui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../README.md"
+description = "egui integration for liquidity: glass panels and buttons rendered over egui content with wgpu refraction."
+rust-version = "1.85"
+exclude = ["target"]
+
+[dependencies]
+liquidity.workspace = true
+wgpu.workspace = true
+bytemuck.workspace = true
+egui = "0.38"
+
+

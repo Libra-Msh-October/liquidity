@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target
+/web/target
+**/*.rs.bk
+
+# Local package / verify artifacts
+/target/package
+
+# Node / wasm generated output
+/web/pkg
+
+# Playwright local session artifacts
+/.playwright-cli
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea
+.vscode

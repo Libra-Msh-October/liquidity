@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>liquidity — Liquid Glass showcase</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0b14; color: #eee; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .tag { position: fixed; padding: 3px 8px; border-radius: 999px;
+      background: rgba(10, 12, 20, .42); color: rgba(255,255,255,.82);
+      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      pointer-events: none; backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body>
+  <canvas id="glass"></canvas>
+  <div class="tag" style="left: 28%; top: 74%;">z0 · unified dock</div>
+  <div class="tag" style="left: 18%; top: 28%;">z1 · tinted</div>
+  <div class="tag" style="left: 42%; top: 34%;">z2 · clear lens</div>
+  <script type="module">
+    import init, { LiquidGlass } from "./liquidity_web.js";
+
+    await init();
+    const canvas = document.getElementById("glass");
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(window.innerWidth * dpr);
+    canvas.height = Math.floor(window.innerHeight * dpr);
+
+    const glass = await LiquidGlass.new(canvas, canvas.width, canvas.height);
+    glass.add_layered(canvas.width * 0.18, canvas.height * 0.30, 330, 230, "tinted", 1);
+    const dock = glass.begin_container(26, 0);
+    for (let i = 0; i < 5; i += 1) {
+      glass.add_to_container(
+        dock,
+        canvas.width * (0.30 + i * 0.085),
+        canvas.height * 0.80,
+        84,
+        84,
+        "clear_bar",
+      );
+    }
+    glass.add_layered(canvas.width * 0.42, canvas.height * 0.30, 380, 250, "clear", 2);
+    glass.set_transparency(0.5);
+
+    window.addEventListener("pointermove", (event) => {
+      glass.set_pointer(event.clientX * dpr, event.clientY * dpr);
+    });
+    window.addEventListener("pointerdown", (event) => {
+      glass.set_pressed(true, event.clientX * dpr, event.clientY * dpr);
+    });
+    window.addEventListener("pointerup", () => glass.set_pressed(false, 0, 0));
+
+    let last = performance.now();
+    const tick = (now) => {
+      const dt = (now - last) / 1000;
+      last = now;
+      try { glass.frame(dt); } catch (e) { console.error(e); }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
+

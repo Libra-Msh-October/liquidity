@@ -1,0 +1,27 @@
+[package]
+name = "liquidity-snapshot"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../README.md"
+description = "Headless liquidity renderer that writes glass scenes to PNG for pixel calibration and benchmarks."
+rust-version = "1.85"
+publish = false
+exclude = ["target"]
+
+[[bin]]
+name = "liquidity-snapshot"
+path = "src/main.rs"
+
+[dependencies]
+liquidity.workspace = true
+wgpu.workspace = true
+pollster.workspace = true
+bytemuck.workspace = true
+image.workspace = true
+

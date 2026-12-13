@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-13 19:47:12 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">已将 Rust 核心库 <code>liquidity v0.1.0</code> 发布到 crates.io，并把仓库地址切换到你提供的 GitHub 仓库。发布前测试、clippy、打包验证均通过。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>Cargo.toml</code> — workspace 的 repository / documentation 更新为 <code>https://github.com/Libra-Msh-October/liquidity.git</code>。</div>
+      <div class="change"><code>README.md</code> — 补充仓库地址说明，方便 crates.io 页面用户找到源码。</div>
+      <div class="change"><code>liquidity v0.1.0</code> — 已成功上传 crates.io；<code>cargo search liquidity</code> 已能查到。</div>
+      <div class="change"><code>liquidity-egui</code> — 暂未发布；它依赖 crates.io 上的 <code>liquidity</code>，现在核心包已上线，下一步可以继续发这个库。</div>
+      <div class="change"><code>liquidity-demo / liquidity-snapshot</code> — 保持 <code>publish = false</code>，只作为本地演示与截图工具。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
