@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-20 02:03:29 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">这一轮把 UI 从 demo 附属物提升为库的一等能力：核心库新增 <code>liquidity::ui</code>，提供布局、组件角色、主题色、焦点顺序和交互状态；README 增加双语 UI API 与后续开发路线，并把 workspace 版本抬到 0.2.0，随后发布到 crates.io 并推送 GitHub。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/ui.rs</code> — 新增 UI 组件层：<code>UiLayout</code>（toolbar / dock / sidebar / dialog / popover / focus ring）、<code>UiItem</code>、<code>UiRole</code>、<code>UiTheme</code>、<code>UiState</code>，包含点击、长按、焦点、禁用、布局缩放与容器挂载。</div>
+      <div class="change"><code>liquidity/src/lib.rs</code> — 导出 <code>liquidity::ui</code> 及 UI 类型，让 UI API 成为核心库入口。</div>
+      <div class="change"><code>liquidity/src/color.rs</code> — 补充 <code>Color::from_linear</code>，供主题色和 UI 组件构造使用。</div>
+      <div class="change"><code>README.md</code> — 中英双语加入 UI 组件层说明、UI API 示例和后续开发路线，明确 UI 是后续开发方向，而不是附属演示。</div>
+      <div class="change"><code>Cargo.toml / Cargo.lock</code> — workspace 版本从 0.1.0 抬到 0.2.0。</div>
+      <div class="change"><code>发布</code> — <code>liquidity 0.2.0</code> 已发布到 crates.io；GitHub 提交 <code>792b40f feat: add ui component layer</code> 已推送。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
