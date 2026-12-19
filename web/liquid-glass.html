@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -221,6 +221,11 @@
     .footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 26px; color: var(--ink-faint); font: 500 10px/1.6 var(--mono); letter-spacing: .02em; }
     .footer a { color: inherit; }
     .filter-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .lang-toggle { position: fixed; z-index: 20; right: 18px; top: 16px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid rgba(255,255,255,.24); border-radius: 999px; background: rgba(7,11,23,.58); color: rgba(245,242,233,.88); cursor: pointer; font: 600 11px/1 var(--sans); letter-spacing: .04em; box-shadow: 0 14px 34px rgba(2,5,15,.34); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform 220ms var(--ease), border-color 220ms ease, background 220ms ease; }
+    .lang-toggle:hover { transform: translateY(-1px); border-color: rgba(217,255,122,.5); }
+    .lang-toggle:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .lang-toggle .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px rgba(217,255,122,.9); }
+    [data-i18n] { white-space: pre-line; }
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; grid-template-areas: "copy" "stage" "content"; min-height: 0; gap: 14px; padding-bottom: 8px; }
       .hero-copy { grid-area: copy; }
@@ -282,6 +287,7 @@
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><span class="orb one"></span><span class="orb two"></span><span class="orb three"></span><span class="orb four"></span></div>
+  <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language"><span class="dot"></span><span id="lang-label">EN</span></button>
   <main class="shell">
     <header class="hero">
       <div class="hero-content" aria-hidden="true">
@@ -293,67 +299,67 @@
         <span class="hero-word">LIQUID / REFRACTION / CONTENT / GLASS / FLOW</span>
       </div>
       <div class="hero-copy">
-        <div class="eyebrow">Liquidity / Web Lab · 001</div>
-        <h1>会<span class="thin">折射</span>的玻璃。<br><span class="accent">Liquid Glass.</span></h1>
-        <p class="lede">不是加一层模糊。近透明玻璃浮在内容之上，靠背景透射、边缘高光、内阴影和动态光学中心工作。拖动玻璃、移动指针，看内容从玻璃下面被抬起来。</p>
+        <div class="eyebrow" data-i18n>Liquidity / Web Lab · 001</div>
+        <h1 data-i18n>会<span class="thin">折射</span>的玻璃。<br><span class="accent">Liquid Glass.</span></h1>
+        <p class="lede" data-i18n>不是加一层模糊。近透明玻璃浮在内容之上，靠背景透射、边缘高光、内阴影和动态光学中心工作。拖动玻璃、移动指针，看内容从玻璃下面被抬起来。</p>
         <div class="hero-actions">
-          <button class="text-button primary" type="button" data-goto="control-center">进入控制中心</button>
-          <button class="text-button ghost" type="button" data-goto="demos">查看三个演示</button>
+          <button class="text-button primary" type="button" data-goto="control-center" data-i18n>进入控制中心</button>
+          <button class="text-button ghost" type="button" data-goto="demos" data-i18n>查看三个演示</button>
         </div>
-        <div class="hero-meta"><span>lensing <b>edge</b></span><span>highlight <b>specular</b></span><span>refraction <b id="hero-blur-meta">4 px</b></span><span>motion <b>fluid</b></span></div>
+        <div class="hero-meta"><span data-i18n>lensing <b>edge</b></span><span data-i18n>highlight <b>specular</b></span><span data-i18n>refraction <b id="hero-blur-meta">4 px</b></span><span data-i18n>motion <b>fluid</b></span></div>
       </div>
       <div class="stage">
         <div class="liquid-panel" id="liquid-panel">
           <div class="tint-overlay" aria-hidden="true"></div>
-          <div class="liquid-caption">Liquid lens<span>REAL REFRACTION / EDGE LIGHT</span></div>
+          <div class="liquid-caption"><span data-i18n>Liquid lens</span><span data-i18n-sub>REAL REFRACTION / EDGE LIGHT</span></div>
           <div class="spec one" aria-hidden="true"></div>
           <div class="spec two" aria-hidden="true"></div>
           <div class="dock" id="dock" tabindex="0" role="group" aria-label="可拖拽的液态玻璃控制条" style="--lx:32%; --ly:18%">
             <div class="tint-overlay" aria-hidden="true"></div>
             <div class="dock-content" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span><span class="p1"></span><span class="p2"></span><span class="p3"></span></div>
             <div class="dock-items">
-              <button class="dock-item" type="button" aria-label="消息"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.8h16v10.4H9.4L4 19.5V5.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".62" /></svg><span class="label">消息</span></button>
-              <button class="dock-item" type="button" aria-label="音乐"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18.2V7.5l9-2v10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="6.8" cy="18.2" r="2.5" stroke="currentColor" stroke-width="1.5" /><circle cx="15.8" cy="15.9" r="2.5" stroke="currentColor" stroke-width="1.5" /></svg><span class="label">音乐</span></button>
-              <button class="dock-item" type="button" aria-label="相机"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5h3l1.5-2.2h7L17 8.5h3v9.8H4V8.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><circle cx="12" cy="13.2" r="3.4" stroke="currentColor" stroke-width="1.5" /></svg><span class="label">相机</span></button>
-              <button class="dock-item" type="button" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" /><path d="M19.2 14.2a7.6 7.6 0 0 0 0-4.4l1.8-1.4-1.7-3-2.1 1a7.7 7.7 0 0 0-3.8-2.2L13 2h-2l-.4 2.2a7.7 7.7 0 0 0-3.8 2.2l-2.1-1-1.7 3L4.8 9.8a7.6 7.6 0 0 0 0 4.4l-1.8 1.4 1.7 3 2.1-1a7.7 7.7 0 0 0 3.8 2.2l.4 2.2h2l.4-2.2a7.7 7.7 0 0 0 3.8-2.2l2.1 1 1.7-3-1.8-1.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg><span class="label">设置</span></button>
-              <button class="dock-item" type="button" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /><circle cx="19" cy="12" r="1.8" fill="currentColor" /></svg><span class="label">更多</span></button>
+              <button class="dock-item" type="button" aria-label="消息"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.8h16v10.4H9.4L4 19.5V5.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".62" /></svg><span class="label" data-i18n>消息</span></button>
+              <button class="dock-item" type="button" aria-label="音乐"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18.2V7.5l9-2v10.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /><circle cx="6.8" cy="18.2" r="2.5" stroke="currentColor" stroke-width="1.5" /><circle cx="15.8" cy="15.9" r="2.5" stroke="currentColor" stroke-width="1.5" /></svg><span class="label" data-i18n>音乐</span></button>
+              <button class="dock-item" type="button" aria-label="相机"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5h3l1.5-2.2h7L17 8.5h3v9.8H4V8.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><circle cx="12" cy="13.2" r="3.4" stroke="currentColor" stroke-width="1.5" /></svg><span class="label" data-i18n>相机</span></button>
+              <button class="dock-item" type="button" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6" /><path d="M19.2 14.2a7.6 7.6 0 0 0 0-4.4l1.8-1.4-1.7-3-2.1 1a7.7 7.7 0 0 0-3.8-2.2L13 2h-2l-.4 2.2a7.7 7.7 0 0 0-3.8 2.2l-2.1-1-1.7 3L4.8 9.8a7.6 7.6 0 0 0 0 4.4l-1.8 1.4 1.7 3 2.1-1a7.7 7.7 0 0 0 3.8 2.2l.4 2.2h2l.4-2.2a7.7 7.7 0 0 0 3.8-2.2l2.1 1 1.7-3-1.8-1.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" /></svg><span class="label" data-i18n>设置</span></button>
+              <button class="dock-item" type="button" aria-label="更多"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" /><circle cx="12" cy="12" r="1.8" fill="currentColor" /><circle cx="19" cy="12" r="1.8" fill="currentColor" /></svg><span class="label" data-i18n>更多</span></button>
             </div>
           </div>
         </div>
       </div>
     </header>
     <section id="control-center" aria-labelledby="control-title">
-      <div class="section-head"><div><div class="eyebrow">Control Center</div><h2 id="control-title">调光，调折射。</h2></div><p class="section-note">所有参数实时改变玻璃光学层。把边缘光学强度拉高，轮廓高光和内阴影会更明显；把模糊降下来，就更接近 Clear 材质。</p></div>
+      <div class="section-head"><div><div class="eyebrow" data-i18n>Control Center</div><h2 id="control-title" data-i18n>调光，调折射。</h2></div><p class="section-note" data-i18n>所有参数实时改变玻璃光学层。把边缘光学强度拉高，轮廓高光和内阴影会更明显；把模糊降下来，就更接近 Clear 材质。</p></div>
       <div class="panel">
         <div class="tint-overlay" aria-hidden="true"></div>
         <div class="panel-grid">
-          <aside class="panel-side" aria-label="控制中心导航"><div class="panel-kicker">LIQUID / CONTROL</div><div class="tabs" role="tablist" aria-label="控制中心页面"><button class="tab" id="tab-settings" type="button" role="tab" aria-selected="true" aria-controls="page-settings" data-page="settings">设置</button><button class="tab" id="tab-editor" type="button" role="tab" aria-selected="false" aria-controls="page-editor" data-page="editor" tabindex="-1">编辑</button><button class="tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="page-code" data-page="code" tabindex="-1">代码</button></div></aside>
+          <aside class="panel-side" aria-label="控制中心导航"><div class="panel-kicker" data-i18n>LIQUID / CONTROL</div><div class="tabs" role="tablist" aria-label="控制中心页面"><button class="tab" id="tab-settings" type="button" role="tab" aria-selected="true" aria-controls="page-settings" data-page="settings" data-i18n>设置</button><button class="tab" id="tab-editor" type="button" role="tab" aria-selected="false" aria-controls="page-editor" data-page="editor" tabindex="-1" data-i18n>编辑</button><button class="tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="page-code" data-page="code" tabindex="-1" data-i18n>代码</button></div></aside>
           <div class="panel-main">
             <section class="page active" id="page-settings" role="tabpanel" aria-labelledby="tab-settings">
-              <h3>设置</h3><p class="sub">控制条与面板共用同一套光学状态。改动会标记为未保存，只有点击保存才会进入稳定态。</p>
-              <div class="control"><span><span class="control-label">材质</span><br><span class="control-value">Regular / Clear</span></span><div class="segmented" role="group" aria-label="Liquid Glass 材质"><button type="button" data-variant="regular" aria-pressed="true">Regular</button><button type="button" data-variant="clear" aria-pressed="false">Clear</button></div></div>
+              <h3 data-i18n>设置</h3><p class="sub" data-i18n>控制条与面板共用同一套光学状态。改动会标记为未保存，只有点击保存才会进入稳定态。</p>
+              <div class="control"><span><span class="control-label" data-i18n>材质</span><br><span class="control-value" data-i18n-value="material.value">Regular / Clear</span></span><div class="segmented" role="group" aria-label="Liquid Glass 材质"><button type="button" data-variant="regular" aria-pressed="true">Regular</button><button type="button" data-variant="clear" aria-pressed="false">Clear</button></div></div>
               <div class="control-list">
-                <label class="control" for="blur"><span><span class="control-label">高斯模糊</span><br><span class="control-value" id="blur-value">3 px</span></span><input id="blur" type="range" min="0" max="36" step="1" value="3" /></label>
-                <label class="control" for="refraction"><span><span class="control-label">边缘光学强度</span><br><span class="control-value" id="refraction-value">100%</span></span><input id="refraction" type="range" min="0" max="100" step="1" value="100" /></label>
-                <label class="control" for="saturation"><span><span class="control-label">背景饱和度</span><br><span class="control-value" id="saturation-value">1.28×</span></span><input id="saturation" type="range" min=".8" max="1.8" step=".02" value="1.28" /></label>
-                <div class="control"><span><span class="control-label">边缘色散</span><br><span class="control-value">subtle RGB split</span></span><label class="switch"><input id="dispersion" type="checkbox" checked /><span class="track"></span><span>开启</span></label></div>
-                <div class="control"><span><span class="control-label">高光</span><br><span class="control-value">top-left specular rim</span></span><label class="switch"><input id="highlight" type="checkbox" checked /><span class="track"></span><span>开启</span></label></div>
-                <div class="control"><span><span class="control-label">着色</span><br><span class="control-value">low tint</span></span><div class="swatches" role="group" aria-label="玻璃着色"><button class="swatch" type="button" style="background:#d9ff7a" data-tint="#d9ff7a" aria-pressed="true" aria-label="青柠"></button><button class="swatch" type="button" style="background:#7ac9ff" data-tint="#7ac9ff" aria-pressed="false" aria-label="蓝"></button><button class="swatch" type="button" style="background:#bd9cff" data-tint="#bd9cff" aria-pressed="false" aria-label="紫"></button><button class="swatch" type="button" style="background:#ff7a6d" data-tint="#ff7a6d" aria-pressed="false" aria-label="珊瑚"></button></div></div>
+                <label class="control" for="blur"><span><span class="control-label" data-i18n>高斯模糊</span><br><span class="control-value" id="blur-value">3 px</span></span><input id="blur" type="range" min="0" max="36" step="1" value="3" /></label>
+                <label class="control" for="refraction"><span><span class="control-label" data-i18n>边缘光学强度</span><br><span class="control-value" id="refraction-value">100%</span></span><input id="refraction" type="range" min="0" max="100" step="1" value="100" /></label>
+                <label class="control" for="saturation"><span><span class="control-label" data-i18n>背景饱和度</span><br><span class="control-value" id="saturation-value">1.28×</span></span><input id="saturation" type="range" min=".8" max="1.8" step=".02" value="1.28" /></label>
+                <div class="control"><span><span class="control-label" data-i18n>边缘色散</span><br><span class="control-value" data-i18n-value="dispersion.value">subtle RGB split</span></span><label class="switch"><input id="dispersion" type="checkbox" checked /><span class="track"></span><span data-i18n>开启</span></label></div>
+                <div class="control"><span><span class="control-label" data-i18n>高光</span><br><span class="control-value" data-i18n-value="highlight.value">top-left specular rim</span></span><label class="switch"><input id="highlight" type="checkbox" checked /><span class="track"></span><span data-i18n>开启</span></label></div>
+                <div class="control"><span><span class="control-label" data-i18n>着色</span><br><span class="control-value" data-i18n-value="tint.value">low tint</span></span><div class="swatches" role="group" aria-label="玻璃着色"><button class="swatch" type="button" style="background:#d9ff7a" data-tint="#d9ff7a" aria-pressed="true" aria-label="青柠"></button><button class="swatch" type="button" style="background:#7ac9ff" data-tint="#7ac9ff" aria-pressed="false" aria-label="蓝"></button><button class="swatch" type="button" style="background:#bd9cff" data-tint="#bd9cff" aria-pressed="false" aria-label="紫"></button><button class="swatch" type="button" style="background:#ff7a6d" data-tint="#ff7a6d" aria-pressed="false" aria-label="珊瑚"></button></div></div>
               </div>
-              <div class="save-row"><span class="save-state" id="save-state">已保存 · 12:00:00</span><button class="text-button primary save-button" id="save" type="button" disabled>保存设置</button></div>
+              <div class="save-row"><span class="save-state" id="save-state">已保存 · 12:00:00</span><button class="text-button primary save-button" id="save" type="button" disabled data-i18n>保存设置</button></div>
             </section>
             <section class="page" id="page-editor" role="tabpanel" aria-labelledby="tab-editor" tabindex="0">
-              <h3>编辑</h3><p class="sub">内容保持不透明，只有控制条、面板和控件是玻璃。图标、进度和背景都直接受状态影响。</p>
+              <h3 data-i18n>编辑</h3><p class="sub" data-i18n>内容保持不透明，只有控制条、面板和控件是玻璃。图标、进度和背景都直接受状态影响。</p>
               <div class="control-list">
-                <label class="control" for="radius"><span><span class="control-label">圆角曲率</span><br><span class="control-value" id="radius-value">34 px</span></span><input id="radius" type="range" min="18" max="48" step="1" value="34" /></label>
-                <label class="control" for="progress"><span><span class="control-label">玻璃厚度</span><br><span class="control-value" id="progress-value">72%</span></span><input id="progress" type="range" min="20" max="100" step="1" value="72" /></label>
-                <div class="control"><span><span class="control-label">背景</span><br><span class="control-value">aurora / grid</span></span><div class="swatches" role="group" aria-label="背景主题"><button class="swatch" type="button" style="background:linear-gradient(135deg,#d9ff7a,#7ac9ff,#bd9cff)" data-bg="aurora" aria-pressed="true" aria-label="极光"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#111827,#334155)" data-bg="graphite" aria-pressed="false" aria-label="石墨"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#ff7a6d,#ffd66e)" data-bg="sunset" aria-pressed="false" aria-label="日落"></button></div></div>
+                <label class="control" for="radius"><span><span class="control-label" data-i18n>圆角曲率</span><br><span class="control-value" id="radius-value">34 px</span></span><input id="radius" type="range" min="18" max="48" step="1" value="34" /></label>
+                <label class="control" for="progress"><span><span class="control-label" data-i18n>玻璃厚度</span><br><span class="control-value" id="progress-value">72%</span></span><input id="progress" type="range" min="20" max="100" step="1" value="72" /></label>
+                <div class="control"><span><span class="control-label" data-i18n>背景</span><br><span class="control-value" data-i18n-value="background.value">aurora / grid</span></span><div class="swatches" role="group" aria-label="背景主题"><button class="swatch" type="button" style="background:linear-gradient(135deg,#d9ff7a,#7ac9ff,#bd9cff)" data-bg="aurora" aria-pressed="true" aria-label="极光"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#111827,#334155)" data-bg="graphite" aria-pressed="false" aria-label="石墨"></button><button class="swatch" type="button" style="background:linear-gradient(135deg,#ff7a6d,#ffd66e)" data-bg="sunset" aria-pressed="false" aria-label="日落"></button></div></div>
               </div>
-              <div class="save-row"><span class="save-state">编辑参数与光学参数一起保存</span><button class="text-button primary save-button" type="button">保存编辑</button></div>
+              <div class="save-row"><span class="save-state" data-i18n>编辑参数与光学参数一起保存</span><button class="text-button primary save-button" type="button" data-i18n>保存编辑</button></div>
             </section>
             <section class="page" id="page-code" role="tabpanel" aria-labelledby="tab-code" tabindex="0">
-              <h3>代码</h3><p class="sub">这是页面实际使用的方式：近透明底 + 背景模糊 + 边缘高光 + 内阴影 + 动态光斑，模拟 Regular / Clear 两种玻璃层。</p>
-              <div class="code-card" tabindex="0" aria-label="Liquid Glass 实现代码"><pre><code><span class="comment">// 1. 近透明底 + 背景模糊，保持内容可读</span>
+              <h3 data-i18n>代码</h3><p class="sub" data-i18n>这是页面实际使用的方式：近透明底 + 背景模糊 + 边缘高光 + 内阴影 + 动态光斑，模拟 Regular / Clear 两种玻璃层。</p>
+              <div class="code-card" id="code-card" tabindex="0" aria-label="Liquid Glass 实现代码"><pre><code><span class="comment">// 1. 近透明底 + 背景模糊，保持内容可读</span>
 element.style.backdropFilter =
   <span class="string">`blur(${blur}px) contrast(1.18) brightness(1.08) saturate(${sat})`</span>;
 <span class="comment">// 2. 上缘高光 + 下缘内阴影</span>
@@ -362,24 +368,24 @@ element.style.boxShadow =
 <span class="comment">// 3. 指针位置驱动光学中心</span>
 element.style.setProperty(<span class="string">'--lx'</span>, pointer.x);
 element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code></pre></div>
-              <div class="save-row"><span class="save-state">只读预览 · 与运行状态同步</span><button class="text-button ghost" type="button" id="copy-code">复制片段</button></div>
+              <div class="save-row"><span class="save-state" data-i18n>只读预览 · 与运行状态同步</span><button class="text-button ghost" type="button" id="copy-code" data-i18n>复制片段</button></div>
             </section>
           </div>
         </div>
       </div>
     </section>
     <section id="demos" aria-labelledby="demo-title">
-      <div class="section-head"><div><div class="eyebrow">Live demos</div><h2 id="demo-title">三种真实控件。</h2></div><p class="section-note">气泡跟随指针融合，手机列表被底部控制条折射，滑杆拖动时边缘光会跟着位置变化。三个演示都可直接操作。</p></div>
+      <div class="section-head"><div><div class="eyebrow" data-i18n>Live demos</div><h2 id="demo-title" data-i18n>三种真实控件。</h2></div><p class="section-note" data-i18n>气泡跟随指针融合，手机列表被底部控制条折射，滑杆拖动时边缘光会跟着位置变化。三个演示都可直接操作。</p></div>
       <div class="demos">
-        <div class="demo" id="demo-bubble"><div class="demo-bg"></div><h3>01 / 指针融合</h3><div class="bubble" id="bubble"></div><div class="demo-hint">移动指针 · 看玻璃弯向光标</div></div>
-        <div class="demo" id="demo-phone"><div class="demo-bg"></div><h3>02 / 手机控制条</h3><div class="phone" aria-hidden="true"><div class="phone-row"><span class="dot"></span>下午的散步计划</div><div class="phone-row"><span class="dot"></span>未读消息 · 3 条</div><div class="phone-row"><span class="dot"></span>玻璃渲染实验</div><div class="phone-row"><span class="dot"></span>日落照片集</div></div><div class="phone-card" id="phone-card"><div class="tint-overlay" aria-hidden="true"></div></div><div class="demo-hint">内容不透明 · 只有控制条是玻璃</div></div>
-        <div class="demo" id="demo-slider"><div class="demo-bg"></div><h3>03 / 光学滑杆</h3><div class="slider-track"><div class="tint-overlay" aria-hidden="true"></div><div class="slider-fill" id="slider-fill"></div><div class="slider-thumb" id="slider-thumb" role="slider" tabindex="0" aria-label="光学强度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"></div></div><div class="slider-value" id="slider-value">58</div><div class="demo-hint">拖动滑杆 · 实时改变边缘光学</div></div>
+        <div class="demo" id="demo-bubble"><div class="demo-bg"></div><h3 data-i18n>01 / 指针融合</h3><div class="bubble" id="bubble"></div><div class="demo-hint" data-i18n>移动指针 · 看玻璃弯向光标</div></div>
+        <div class="demo" id="demo-phone"><div class="demo-bg"></div><h3 data-i18n>02 / 手机控制条</h3><div class="phone" aria-hidden="true"><div class="phone-row"><span class="dot"></span><span data-i18n>下午的散步计划</span></div><div class="phone-row"><span class="dot"></span><span data-i18n>未读消息 · 3 条</span></div><div class="phone-row"><span class="dot"></span><span data-i18n>玻璃渲染实验</span></div><div class="phone-row"><span class="dot"></span><span data-i18n>日落照片集</span></div></div><div class="phone-card" id="phone-card"><div class="tint-overlay" aria-hidden="true"></div></div><div class="demo-hint" data-i18n>内容不透明 · 只有控制条是玻璃</div></div>
+        <div class="demo" id="demo-slider"><div class="demo-bg"></div><h3 data-i18n>03 / 光学滑杆</h3><div class="slider-track"><div class="tint-overlay" aria-hidden="true"></div><div class="slider-fill" id="slider-fill"></div><div class="slider-thumb" id="slider-thumb" role="slider" tabindex="0" aria-label="光学强度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"></div></div><div class="slider-value" id="slider-value">58</div><div class="demo-hint" data-i18n>拖动滑杆 · 实时改变边缘光学</div></div>
       </div>
     </section>
-    <footer class="footer"><span>LIQUIDITY / WEB LAB · <a href="https://github.com/VII-Cae/hyalite--liquid-glass" target="_blank" rel="noopener">折射引擎 Hyalite · MIT</a></span><span>REFRACTION · SPECULAR RIM · EDGE LENS · REDUCED MOTION</span></footer>
+    <footer class="footer"><span data-i18n>LIQUIDITY / WEB LAB · 折射引擎 Hyalite · MIT</span><span data-i18n>REFRACTION · SPECULAR RIM · EDGE LENS · REDUCED MOTION</span></footer>
   </main>
 
-  <script>
+  <script defer>
     (() => {
       const dock = document.getElementById('dock');
       const liquidPanel = document.getElementById('liquid-panel');
@@ -459,19 +465,25 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         dock.style.setProperty('--optical', optical.toFixed(2));
         dock.style.setProperty('--specular', specular.toFixed(2));
         ambient.style.backgroundImage = backgrounds[state.background];
-        document.getElementById('blur-value').textContent = `${state.blur} px`;
-        document.getElementById('hero-blur-meta').textContent = `${Math.round(state.blur * .55)} px`;
-        document.getElementById('refraction-value').textContent = `${state.refraction}%`;
-        document.getElementById('saturation-value').textContent = `${state.saturation.toFixed(2)}×`;
-        document.getElementById('radius-value').textContent = `${state.radius} px`;
-        document.getElementById('progress-value').textContent = `${state.progress}%`;
+        const blurValue = document.getElementById('blur-value');
+        const heroBlurMeta = document.getElementById('hero-blur-meta');
+        const refractionValue = document.getElementById('refraction-value');
+        const saturationValue = document.getElementById('saturation-value');
+        const radiusValue = document.getElementById('radius-value');
+        const progressValue = document.getElementById('progress-value');
+        if (blurValue) blurValue.textContent = `${state.blur} px`;
+        if (heroBlurMeta) heroBlurMeta.textContent = `${Math.round(state.blur * .55)} px`;
+        if (refractionValue) refractionValue.textContent = `${state.refraction}%`;
+        if (saturationValue) saturationValue.textContent = `${state.saturation.toFixed(2)}×`;
+        if (radiusValue) radiusValue.textContent = `${state.radius} px`;
+        if (progressValue) progressValue.textContent = `${state.progress}%`;
       }
 
       function markDirty() {
         state.dirty = true;
         const saveState = document.getElementById('save-state');
         const saveButton = document.getElementById('save');
-        saveState.textContent = '有未保存的改动';
+        saveState.textContent = window.liquidityI18n?.t('dirty') || '有未保存的改动';
         saveState.classList.add('dirty');
         saveButton.disabled = false;
       }
@@ -481,7 +493,7 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         state.dirty = false;
         const saveState = document.getElementById('save-state');
         const saveButton = document.getElementById('save');
-        saveState.textContent = `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
+        saveState.textContent = window.liquidityI18n?.savedAt(state.savedAt) || `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
         saveState.classList.remove('dirty');
         saveButton.disabled = true;
       }
@@ -539,11 +551,11 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         const button = event.currentTarget;
         try {
           await navigator.clipboard.writeText(document.querySelector('.code-card code').innerText);
-          button.textContent = '已复制';
+          button.textContent = window.liquidityI18n?.t('copied') || '已复制';
         } catch {
-          button.textContent = '复制失败';
+          button.textContent = window.liquidityI18n?.t('copy.fail') || '复制失败';
         }
-        window.setTimeout(() => { button.textContent = '复制片段'; }, 1600);
+        window.setTimeout(() => { button.textContent = window.liquidityI18n?.t('copy') || '复制片段'; }, 1600);
       });
 
       let dockPointer = null;
@@ -652,9 +664,317 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
       }, { passive: true });
 
       applyGlass();
-      document.getElementById('save-state').textContent = `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
+      const saveState = document.getElementById('save-state');
+      if (saveState) {
+        saveState.textContent = window.liquidityI18n?.savedAt
+          ? window.liquidityI18n.savedAt(state.savedAt)
+          : `已保存 · ${state.savedAt.toLocaleTimeString('zh-CN', { hour12: false })}`;
+      }
     })();
   </script>
   <script src="hyalite.js" defer onload="if (window.applyHyaliteGlass) window.applyHyaliteGlass()"></script>
+  <script defer>
+    (() => {
+      const html = document.documentElement;
+      const toggle = document.getElementById('lang-toggle');
+      const label = document.getElementById('lang-label');
+      const saved = new WeakMap();
+
+      const strings = {
+        zh: {
+          'html.lang': 'zh-CN',
+          'toggle.label': 'EN',
+          'toggle.aria': 'Switch language',
+          'eyebrow': 'Liquidity / Web Lab · 001',
+          'h1': '会<span class="thin">折射</span>的玻璃。<br><span class="accent">Liquid Glass.</span>',
+          'lede': '不是加一层模糊。近透明玻璃浮在内容之上，靠背景透射、边缘高光、内阴影和动态光学中心工作。拖动玻璃、移动指针，看内容从玻璃下面被抬起来。',
+          'control-center': '进入控制中心',
+          'demos': '查看三个演示',
+          'meta.1': 'lensing <b>edge</b>',
+          'meta.2': 'highlight <b>specular</b>',
+          'meta.3': 'refraction <b>4 px</b>',
+          'meta.4': 'motion <b>fluid</b>',
+          'liquid-caption': 'Liquid lens',
+          'liquid-caption-sub': 'REAL REFRACTION / EDGE LIGHT',
+          'dock.aria': '可拖拽的液态玻璃控制条',
+          'label.message': '消息',
+          'label.music': '音乐',
+          'label.camera': '相机',
+          'label.settings': '设置',
+          'label.more': '更多',
+          'control.title': '调光，调折射。',
+          'control.note': '所有参数实时改变玻璃光学层。把边缘光学强度拉高，轮廓高光和内阴影会更明显；把模糊降下来，就更接近 Clear 材质。',
+          'control.nav.aria': '控制中心导航',
+          'control.pages.aria': '控制中心页面',
+          'tab.settings': '设置',
+          'tab.editor': '编辑',
+          'tab.code': '代码',
+          'settings.title': '设置',
+          'settings.sub': '控制条与面板共用同一套光学状态。改动会标记为未保存，只有点击保存才会进入稳定态。',
+          'material': '材质',
+          'material.aria': 'Liquid Glass 材质',
+          'material.value': 'Regular / Clear',
+          'blur': '高斯模糊',
+          'refraction': '边缘光学强度',
+          'saturation': '背景饱和度',
+          'dispersion': '边缘色散',
+          'dispersion.value': 'subtle RGB split',
+          'highlight': '高光',
+          'highlight.value': 'top-left specular rim',
+          'tint': '着色',
+          'tint.value': 'low tint',
+          'tint.aria': '玻璃着色',
+          'swatch.lime': '青柠',
+          'swatch.blue': '蓝',
+          'swatch.violet': '紫',
+          'swatch.coral': '珊瑚',
+          'on': '开启',
+          'save': '保存设置',
+          'saved': '已保存',
+          'dirty': '有未保存的改动',
+          'editor.title': '编辑',
+          'editor.sub': '内容保持不透明，只有控制条、面板和控件是玻璃。图标、进度和背景都直接受状态影响。',
+          'radius': '圆角曲率',
+          'thickness': '玻璃厚度',
+          'background': '背景',
+          'background.aria': '背景主题',
+          'background.value': 'aurora / grid',
+          'bg.aurora': '极光',
+          'bg.graphite': '石墨',
+          'bg.sunset': '日落',
+          'editor.save': '保存编辑',
+          'editor.saved': '编辑参数与光学参数一起保存',
+          'code.title': '代码',
+          'code.sub': '这是页面实际使用的方式：近透明底 + 背景模糊 + 边缘高光 + 内阴影 + 动态光斑，模拟 Regular / Clear 两种玻璃层。',
+          'code.aria': 'Liquid Glass 实现代码',
+          'code.save': '只读预览 · 与运行状态同步',
+          'copy': '复制片段',
+          'copied': '已复制',
+          'copy.fail': '复制失败',
+          'demos.eyebrow': 'Live demos',
+          'demos.title': '三种真实控件。',
+          'demos.note': '气泡跟随指针融合，手机列表被底部控制条折射，滑杆拖动时边缘光会跟着位置变化。三个演示都可直接操作。',
+          'demo.1.title': '01 / 指针融合',
+          'demo.1.hint': '移动指针 · 看玻璃弯向光标',
+          'demo.2.title': '02 / 手机控制条',
+          'demo.row.1': '下午的散步计划',
+          'demo.row.2': '未读消息 · 3 条',
+          'demo.row.3': '玻璃渲染实验',
+          'demo.row.4': '日落照片集',
+          'demo.2.hint': '内容不透明 · 只有控制条是玻璃',
+          'demo.3.title': '03 / 光学滑杆',
+          'demo.slider.aria': '光学强度',
+          'demo.3.hint': '拖动滑杆 · 实时改变边缘光学',
+          'footer.left': 'LIQUIDITY / WEB LAB · 折射引擎 Hyalite · MIT',
+          'footer.right': 'REFRACTION · SPECULAR RIM · EDGE LENS · REDUCED MOTION',
+          'savedAt': (d) => `已保存 · ${d.toLocaleTimeString('zh-CN', { hour12: false })}`
+        },
+        en: {
+          'html.lang': 'en',
+          'toggle.label': '中文',
+          'toggle.aria': 'Switch language',
+          'eyebrow': 'Liquidity / Web Lab · 001',
+          'h1': 'Glass that <span class="thin">refracts</span>.<br><span class="accent">Liquid Glass.</span>',
+          'lede': 'Not another blur layer. Near-clear glass floats above the content, bending it through transmission, rim light, inner shadow and a moving optical centre. Drag the glass or move the pointer to see the content lift beneath it.',
+          'control-center': 'Open Control Center',
+          'demos': 'See the three demos',
+          'meta.1': 'lensing <b>edge</b>',
+          'meta.2': 'highlight <b>specular</b>',
+          'meta.3': 'refraction <b>4 px</b>',
+          'meta.4': 'motion <b>fluid</b>',
+          'liquid-caption': 'Liquid lens',
+          'liquid-caption-sub': 'REAL REFRACTION / EDGE LIGHT',
+          'dock.aria': 'Draggable liquid glass control bar',
+          'label.message': 'Messages',
+          'label.music': 'Music',
+          'label.camera': 'Camera',
+          'label.settings': 'Settings',
+          'label.more': 'More',
+          'control.title': 'Tune the light. Tune the refraction.',
+          'control.note': 'Every control updates the glass optical layer in real time. Increase edge optics for a stronger rim and inner shadow; lower the blur to approach Clear material.',
+          'control.nav.aria': 'Control center navigation',
+          'control.pages.aria': 'Control center pages',
+          'tab.settings': 'Settings',
+          'tab.editor': 'Editor',
+          'tab.code': 'Code',
+          'settings.title': 'Settings',
+          'settings.sub': 'The dock and panel share the same optical state. Edits are marked as unsaved until you apply them.',
+          'material': 'Material',
+          'material.aria': 'Liquid Glass material',
+          'material.value': 'Regular / Clear',
+          'blur': 'Gaussian blur',
+          'refraction': 'Edge optics',
+          'saturation': 'Background saturation',
+          'dispersion': 'Edge dispersion',
+          'dispersion.value': 'subtle RGB split',
+          'highlight': 'Highlight',
+          'highlight.value': 'top-left specular rim',
+          'tint': 'Tint',
+          'tint.value': 'low tint',
+          'tint.aria': 'Glass tint',
+          'swatch.lime': 'Lime',
+          'swatch.blue': 'Blue',
+          'swatch.violet': 'Violet',
+          'swatch.coral': 'Coral',
+          'on': 'On',
+          'save': 'Save settings',
+          'saved': 'Saved',
+          'dirty': 'Unsaved changes',
+          'editor.title': 'Editor',
+          'editor.sub': 'Content stays opaque; only the dock, panel and controls are glass. Icons, progress and background respond directly to the state.',
+          'radius': 'Corner radius',
+          'thickness': 'Glass thickness',
+          'background': 'Background',
+          'background.aria': 'Background theme',
+          'background.value': 'aurora / grid',
+          'bg.aurora': 'Aurora',
+          'bg.graphite': 'Graphite',
+          'bg.sunset': 'Sunset',
+          'editor.save': 'Save edits',
+          'editor.saved': 'Editor settings are saved with the optical settings',
+          'code.title': 'Code',
+          'code.sub': 'This is what the page actually uses: near-clear fill + backdrop blur + rim highlight + inner shadow + dynamic specular, mapping Regular / Clear glass.',
+          'code.aria': 'Liquid Glass implementation code',
+          'code.save': 'Read-only preview · synced with the live state',
+          'copy': 'Copy snippet',
+          'copied': 'Copied',
+          'copy.fail': 'Copy failed',
+          'demos.eyebrow': 'Live demos',
+          'demos.title': 'Three real controls.',
+          'demos.note': 'A bubble follows the pointer, a phone list is refracted by the bottom bar, and the optical slider changes edge light live. All three are interactive.',
+          'demo.1.title': '01 / Pointer fusion',
+          'demo.1.hint': 'Move the pointer · watch the glass bend toward the cursor',
+          'demo.2.title': '02 / Phone control bar',
+          'demo.row.1': 'Afternoon walk plan',
+          'demo.row.2': 'Unread messages · 3',
+          'demo.row.3': 'Glass rendering test',
+          'demo.row.4': 'Sunset photo set',
+          'demo.2.hint': 'Content stays opaque · only the control bar is glass',
+          'demo.3.title': '03 / Optical slider',
+          'demo.slider.aria': 'Optical intensity',
+          'demo.3.hint': 'Drag the slider · change edge optics live',
+          'footer.left': 'LIQUIDITY / WEB LAB · Hyalite refraction engine · MIT',
+          'footer.right': 'REFRACTION · SPECULAR RIM · EDGE LENS · REDUCED MOTION',
+          'savedAt': (d) => `Saved · ${d.toLocaleTimeString('en-GB', { hour12: false })}`
+        }
+      };
+
+      const keyFor = (el) => {
+        if (el.classList.contains('eyebrow')) return el.closest('#demos') ? 'demos.eyebrow' : 'eyebrow';
+        if (el.tagName === 'H1') return 'h1';
+        if (el.classList.contains('lede')) return 'lede';
+        if (el.dataset.goto === 'control-center') return 'control-center';
+        if (el.dataset.goto === 'demos') return 'demos';
+        if (el.classList.contains('hero-meta')) return null;
+        if (el.classList.contains('liquid-caption')) return 'liquid-caption';
+        if (el.classList.contains('label')) {
+          const map = ['message', 'music', 'camera', 'settings', 'more'];
+          return `label.${map[Array.from(el.parentElement.parentElement.children).indexOf(el.parentElement)] || 'more'}`;
+        }
+        if (el.id === 'control-title') return 'control.title';
+        if (el.classList.contains('section-note')) return el.closest('#demos') ? 'demos.note' : 'control.note';
+        if (el.classList.contains('panel-kicker')) return 'eyebrow';
+        if (el.classList.contains('tab')) return `tab.${el.dataset.page}`;
+        if (el.id === 'page-settings' || el.id === 'page-editor' || el.id === 'page-code') return null;
+        if (el.tagName === 'H3') {
+          const map = { 'page-settings': 'settings.title', 'page-editor': 'editor.title', 'page-code': 'code.title' };
+          return map[el.parentElement.id] || 'settings.title';
+        }
+        if (el.classList.contains('sub')) {
+          const map = { 'page-settings': 'settings.sub', 'page-editor': 'editor.sub', 'page-code': 'code.sub' };
+          return map[el.parentElement.id] || 'settings.sub';
+        }
+        if (el.classList.contains('control-label')) return el.textContent.trim();
+        if (el.classList.contains('save-state')) return null;
+        if (el.classList.contains('save-button')) return el.closest('#page-editor') ? 'editor.save' : 'save';
+        if (el.id === 'copy-code') return 'copy';
+        if (el.classList.contains('demo-hint')) {
+          return el.closest('#demo-bubble') ? 'demo.1.hint' : el.closest('#demo-phone') ? 'demo.2.hint' : 'demo.3.hint';
+        }
+        if (el.closest('.demo') && el.tagName === 'H3') {
+          return el.closest('#demo-bubble') ? 'demo.1.title' : el.closest('#demo-phone') ? 'demo.2.title' : 'demo.3.title';
+        }
+        if (el.classList.contains('phone-row')) return null;
+        if (el.classList.contains('footer')) return null;
+        if (el.id === 'demo-title') return 'demos.title';
+        return el.textContent.trim();
+      };
+
+      const apply = (lang) => {
+        const dict = strings[lang];
+        html.lang = dict['html.lang'];
+        html.dataset.lang = lang;
+        label.textContent = dict['toggle.label'];
+        toggle.setAttribute('aria-label', dict['toggle.aria']);
+        toggle.setAttribute('data-lang', lang);
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = keyFor(el);
+          if (!key || !dict[key]) return;
+          if (!saved.has(el)) saved.set(el, el.innerHTML);
+          el.innerHTML = dict[key];
+        });
+        document.querySelectorAll('[data-i18n-sub]').forEach((el) => {
+          el.textContent = dict['liquid-caption-sub'];
+        });
+        document.querySelectorAll('[data-i18n-value]').forEach((el) => {
+          el.textContent = dict[el.dataset.i18nValue] || el.textContent;
+        });
+        document.querySelectorAll('.hero-meta span').forEach((el, i) => {
+          el.innerHTML = dict[`meta.${i + 1}`];
+        });
+        document.querySelectorAll('.phone-row span:not(.dot)').forEach((el, i) => {
+          el.textContent = dict[`demo.row.${i + 1}`];
+        });
+        document.querySelectorAll('.dock-item').forEach((el) => {
+          const labels = ['message', 'music', 'camera', 'settings', 'more'];
+          const key = labels[Array.from(el.parentElement.children).indexOf(el)];
+          el.setAttribute('aria-label', dict[`label.${key}`]);
+          const span = el.querySelector('.label');
+          if (span) span.textContent = dict[`label.${key}`];
+        });
+        document.querySelector('#dock').setAttribute('aria-label', dict['dock.aria']);
+        document.querySelector('.panel-side').setAttribute('aria-label', dict['control.nav.aria']);
+        document.querySelector('.tabs').setAttribute('aria-label', dict['control.pages.aria']);
+        document.querySelector('.segmented').setAttribute('aria-label', dict['material.aria']);
+        document.querySelector('.swatches[aria-label="玻璃着色"]')?.setAttribute('aria-label', dict['tint.aria']);
+        document.querySelector('.swatches[aria-label="背景主题"]')?.setAttribute('aria-label', dict['background.aria']);
+        document.getElementById('code-card')?.setAttribute('aria-label', dict['code.aria']);
+        document.querySelectorAll('[data-tint]').forEach((el) => {
+          const key = el.dataset.tint === '#d9ff7a' ? 'swatch.lime' : el.dataset.tint === '#7ac9ff' ? 'swatch.blue' : el.dataset.tint === '#bd9cff' ? 'swatch.violet' : 'swatch.coral';
+          el.setAttribute('aria-label', dict[key]);
+        });
+        document.querySelectorAll('[data-bg]').forEach((el) => {
+          const key = `bg.${el.dataset.bg}`;
+          el.setAttribute('aria-label', dict[key]);
+        });
+        document.getElementById('slider-thumb').setAttribute('aria-label', dict['demo.slider.aria']);
+        document.querySelectorAll('.footer span').forEach((el, i) => {
+          el.textContent = i === 0 ? dict['footer.left'] : dict['footer.right'];
+        });
+
+        const saveState = document.getElementById('save-state');
+        if (saveState) {
+          if (saveState.classList.contains('dirty')) saveState.textContent = dict['dirty'];
+          else saveState.textContent = `${dict['saved']} · ${new Date().toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-GB', { hour12: false })}`;
+        }
+      };
+
+      window.liquidityI18n = {
+        apply,
+        t: (key) => strings[html.dataset.lang]?.[key] || strings.zh[key] || key,
+        savedAt: (d) => strings[html.dataset.lang]?.[ 'savedAt' ] ? strings[html.dataset.lang]['savedAt'](d) : strings.zh.savedAt(d),
+      };
+
+      toggle.addEventListener('click', () => {
+        const next = html.dataset.lang === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('liquidity-lang', next);
+        apply(next);
+      });
+
+      const initial = localStorage.getItem('liquidity-lang') || 'zh';
+      apply(initial);
+    })();
+  </script>
 </body>
 </html>
