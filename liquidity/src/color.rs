@@ -18,6 +18,11 @@ impl Color {
         Self::new(r, g, b, 1.0)
     }
 
+    /// Linear-space RGBA from already-linear `f32` values.
+    pub const fn from_linear(r: f32, g: f32, b: f32, a: f32) -> Self {
+        Self::new(r, g, b, a)
+    }
+
     pub const TRANSPARENT: Self = Self::new(0.0, 0.0, 0.0, 0.0);
     pub const WHITE: Self = Self::new(1.0, 1.0, 1.0, 1.0);
     pub const BLACK: Self = Self::new(0.0, 0.0, 0.0, 1.0);

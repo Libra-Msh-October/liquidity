@@ -41,6 +41,7 @@ Apple 风格 **Liquid Glass** 的 Rust 渲染库：基于 `wgpu` 的折射、磨
 - **液态融合**：同一容器内的形状用 smooth-union 距离场，靠近时长出液颈并融合，分离时断开。
 - **动效**：可中途打断的解析弹簧；`EMERGE`/`RECEDE`、展开/收起、按压反馈。
 - **无障碍**：Reduce Motion、Reduce Transparency、Increase Contrast。
+- **UI 组件层**：`liquidity::ui` 提供 toolbar / dock / sidebar / dialog / popover / focus ring 布局，组件角色、主题色、焦点顺序、点击与长按状态；这是后续接 egui、Tauri、Web 组件的共同基础。
 
 ### 快速开始
 
@@ -81,6 +82,32 @@ renderer.render(&device, &queue, &mut encoder, &Frame {
 }, &scene);
 ```
 
+### UI API
+
+```rust
+use liquidity::ui::{UiLayout, UiState, UiTheme};
+use liquidity::{Scene, Shape};
+
+let theme = UiTheme::default();
+let mut scene = Scene::new();
+let dock = UiLayout::dock_themed(1080.0, 760.0, 5, 88.0, theme);
+let container = scene.add_container(24.0, 0);
+for item in &dock.items {
+    scene.add(
+        liquidity::Glass::new(item.rect)
+            .shape(Shape::Rounded(item.corner_radius))
+            .material(theme.glass_for(&item.role))
+            .container(container),
+    );
+}
+
+let mut state = UiState::default();
+state.set_focused(true);
+state.begin_press();
+```
+
+`UiLayout` 负责布局和焦点顺序，`UiState` 负责 hover / press / focus / selected / long-press，`UiTheme` 负责玻璃材质和主题色。三者都不绑定具体 UI 框架。
+
 ### 测试
 
 ```bash
@@ -91,6 +118,14 @@ cargo clippy --workspace --all-targets -- -D warnings
 ### 许可
 
 MIT 或 Apache-2.0，任选其一。
+
+### 后续开发路线
+
+- **UI 框架接入**：把 `liquidity::ui` 的状态接到 `liquidity-egui`、Tauri 和 Web 组件；先统一 dock、toolbar、popover、dialog 的行为。
+- **组件库**：在 `ui` 上继续补 switch、segmented control、list row、tab bar、tooltip、sheet。
+- **内容层分离**：把文字、图标、图片内容与玻璃层明确分层，避免把文字直接压在动态背景上。
+- **主题系统**：补 light / dark、材质预设、无障碍对比检查，并让 Web 和原生端共用同一套主题定义。
+- **性能与批处理**：继续压 blur / refraction 成本，补小元素合批和动态分辨率策略。
 
 ---
 
@@ -127,6 +162,7 @@ Materials · fluid frames · liquid merging
 - **Liquid merging**: smooth-union SDF merges nearby shapes and breaks them apart cleanly.
 - **Motion**: interruptible analytic springs; `EMERGE`/`RECEDE`, expand/collapse, press feedback.
 - **Accessibility**: Reduce Motion, Reduce Transparency, Increase Contrast.
+- **UI component layer**: `liquidity::ui` provides toolbar / dock / sidebar / dialog / popover / focus-ring layouts plus component roles, theming, focus order, press and long-press state. It is the shared base for egui, Tauri and Web components.
 
 ### Quick start
 
@@ -167,6 +203,32 @@ renderer.render(&device, &queue, &mut encoder, &Frame {
 }, &scene);
 ```
 
+### UI API
+
+```rust
+use liquidity::ui::{UiLayout, UiState, UiTheme};
+use liquidity::{Scene, Shape};
+
+let theme = UiTheme::default();
+let mut scene = Scene::new();
+let dock = UiLayout::dock_themed(1080.0, 760.0, 5, 88.0, theme);
+let container = scene.add_container(24.0, 0);
+for item in &dock.items {
+    scene.add(
+        liquidity::Glass::new(item.rect)
+            .shape(Shape::Rounded(item.corner_radius))
+            .material(theme.glass_for(&item.role))
+            .container(container),
+    );
+}
+
+let mut state = UiState::default();
+state.set_focused(true);
+state.begin_press();
+```
+
+`UiLayout` handles layout and focus order, `UiState` handles hover / press / focus / selected / long-press, and `UiTheme` maps roles to glass materials. None of them depend on a specific UI toolkit.
+
 ### Tests
 
 ```bash
@@ -177,4 +239,12 @@ cargo clippy --workspace --all-targets -- -D warnings
 ### License
 
 MIT or Apache-2.0, at your option.
+
+### Development roadmap
+
+- **UI framework adapters**: wire `liquidity::ui` into `liquidity-egui`, Tauri and Web components; unify dock, toolbar, popover and dialog behaviour first.
+- **Component library**: add switch, segmented control, list row, tab bar, tooltip and sheet on top of `ui`.
+- **Content layer separation**: keep text, icons and images on an opaque content layer instead of sitting directly on a moving background.
+- **Theming**: add light / dark themes, material presets, accessibility contrast checks and shared theme definitions across web and native.
+- **Performance**: keep reducing blur / refraction cost, add batching for small elements and adaptive-resolution strategies.
 

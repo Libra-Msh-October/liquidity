@@ -13,6 +13,7 @@ pub mod rect;
 pub mod renderer;
 pub mod scene;
 pub mod shape;
+pub mod ui;
 
 pub use color::{contrast_ratio, Color};
 pub use glass::{ContainerId, Glass, GlassId};
@@ -22,3 +23,4 @@ pub use rect::Rect;
 pub use renderer::{Frame, Renderer, MAX_GLASSES};
 pub use scene::{Appearance, Scene};
 pub use shape::{sd_round_box, sd_shape, Shape};
+pub use ui::{UiItem, UiLayout, UiLayoutKind, UiRole, UiState, UiTheme};
