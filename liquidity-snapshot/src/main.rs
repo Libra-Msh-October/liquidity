@@ -593,14 +593,26 @@ fn upload_background(
 }
 
 fn background(width: u32, height: u32) -> Vec<u8> {
-    const DISCS: [(f32, f32, f32, [u8; 3]); 7] = [
-        (0.18, 0.30, 0.16, [255, 255, 255]),
-        (0.55, 0.62, 0.20, [20, 24, 40]),
-        (0.82, 0.28, 0.13, [255, 120, 60]),
-        (0.32, 0.78, 0.15, [80, 200, 255]),
-        (0.70, 0.80, 0.12, [255, 60, 120]),
-        (0.45, 0.15, 0.10, [255, 220, 60]),
-        (0.90, 0.65, 0.09, [120, 80, 255]),
+    // An iOS-style wallpaper: a bright mesh gradient with soft colour blooms,
+    // app-icon-like tiles and a fine grid. Glass needs visible content behind
+    // it to refract; a flat dark field makes it read as grey plastic.
+    const BLOBS: [(f32, f32, f32, [f32; 3]); 6] = [
+        (0.14, 0.14, 0.40, [0.62, 0.92, 0.28]),
+        (0.86, 0.12, 0.42, [0.20, 0.62, 1.00]),
+        (0.88, 0.86, 0.44, [0.58, 0.30, 1.00]),
+        (0.16, 0.88, 0.40, [1.00, 0.42, 0.34]),
+        (0.50, 0.48, 0.48, [0.14, 0.38, 0.88]),
+        (0.34, 0.64, 0.34, [0.24, 0.78, 0.96]),
+    ];
+    // Soft rounded tiles, like app icons, so the refraction has edges to bend.
+    const TILES: [(f32, f32, f32, [f32; 3]); 7] = [
+        (0.10, 0.30, 0.11, [0.95, 0.30, 0.35]),
+        (0.26, 0.18, 0.09, [0.20, 0.70, 0.95]),
+        (0.72, 0.22, 0.10, [0.98, 0.75, 0.20]),
+        (0.90, 0.40, 0.09, [0.55, 0.35, 0.95]),
+        (0.14, 0.66, 0.10, [0.25, 0.85, 0.55]),
+        (0.78, 0.70, 0.11, [0.95, 0.45, 0.75]),
+        (0.46, 0.82, 0.09, [0.30, 0.55, 0.95]),
     ];
     let mut px = vec![0u8; (width as usize) * (height as usize) * 4];
     let wf = width as f32;
@@ -609,31 +621,72 @@ fn background(width: u32, height: u32) -> Vec<u8> {
         for x in 0..width {
             let u = x as f32 / wf;
             let v = y as f32 / hf;
-            let mut r = 18.0 + 90.0 * u + 60.0 * v;
-            let mut g = 30.0 + 60.0 * v + 40.0 * (1.0 - u);
-            let mut b = 110.0 + 120.0 * (1.0 - u) + 30.0 * u;
-            if (x / 14) % 2 == 0 {
-                r += 14.0;
-                g += 14.0;
-                b += 14.0;
+            // Brighter navy-to-indigo base.
+            let mut r = 0.070 + 0.090 * u + 0.050 * v;
+            let mut g = 0.090 + 0.070 * v + 0.040 * (1.0 - u);
+            let mut b = 0.180 + 0.140 * (1.0 - u) + 0.070 * u;
+            for &(cx, cy, rad, col) in BLOBS.iter() {
+                let dx = (u - cx) * (wf / hf).max(1.0);
+                let dy = v - cy;
+                let d = (dx * dx + dy * dy).sqrt();
+                let w = 1.0 - smoothstep(0.0, rad, d);
+                let w = w * w;
+                r += col[0] * w * 0.62;
+                g += col[1] * w * 0.62;
+                b += col[2] * w * 0.62;
             }
-            for &(cx, cy, rad, col) in DISCS.iter() {
-                let dx = x as f32 - cx * wf;
-                let dy = y as f32 - cy * hf;
-                if dx * dx + dy * dy < (rad * wf) * (rad * wf) {
-                    r = col[0] as f32;
-                    g = col[1] as f32;
-                    b = col[2] as f32;
-                }
+            // App-icon-like tiles with a soft white edge.
+            for &(cx, cy, size, col) in TILES.iter() {
+                let dx = (u - cx) * (wf / hf).max(1.0);
+                let dy = v - cy;
+                let d = (dx * dx + dy * dy).sqrt();
+                let w = 1.0 - smoothstep(size * 0.72, size, d);
+                let w = w * w;
+                r = r * (1.0 - w * 0.85) + col[0] * w * 0.85;
+                g = g * (1.0 - w * 0.85) + col[1] * w * 0.85;
+                b = b * (1.0 - w * 0.85) + col[2] * w * 0.85;
+                let edge = smoothstep(size * 0.92, size, d) * (1.0 - smoothstep(size, size * 1.10, d));
+                r += edge * 0.20;
+                g += edge * 0.20;
+                b += edge * 0.20;
             }
+            // Fine grid: structure for the refraction to bend.
+            let gx = (u * wf / 48.0).fract();
+            let gy = (v * hf / 48.0).fract();
+            let grid = (1.0 - smoothstep(0.0, 0.06, gx)) + (1.0 - smoothstep(0.0, 0.06, gy));
+            r += grid * 0.020;
+            g += grid * 0.022;
+            b += grid * 0.026;
+            // Vignette.
+            let vx = (u - 0.5) * 2.0;
+            let vy = (v - 0.5) * 2.0;
+            let vig = (1.0 - 0.22 * (vx * vx + vy * vy).sqrt().min(1.0)).clamp(0.0, 1.0);
+            r *= vig;
+            g *= vig;
+            b *= vig;
+            // Fine grain so the gradient does not band.
+            let n = (hash2(x, y) - 0.5) * (2.5 / 255.0);
             let i = ((y as usize) * (width as usize) + x as usize) * 4;
-            px[i] = r.clamp(0.0, 255.0) as u8;
-            px[i + 1] = g.clamp(0.0, 255.0) as u8;
-            px[i + 2] = b.clamp(0.0, 255.0) as u8;
+            px[i] = ((r + n).clamp(0.0, 1.0) * 255.0) as u8;
+            px[i + 1] = ((g + n).clamp(0.0, 1.0) * 255.0) as u8;
+            px[i + 2] = ((b + n).clamp(0.0, 1.0) * 255.0) as u8;
             px[i + 3] = 255;
         }
     }
     px
+}
+
+fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
+    let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+fn hash2(x: u32, y: u32) -> f32 {
+    let mut h = x
+        .wrapping_mul(374761393)
+        .wrapping_add(y.wrapping_mul(668265263));
+    h = (h ^ (h >> 13)).wrapping_mul(1274126177);
+    ((h ^ (h >> 16)) & 0xffff) as f32 / 65535.0
 }
 
 /// A small fake interface: cards, text lines, buttons and a grid. Refraction
