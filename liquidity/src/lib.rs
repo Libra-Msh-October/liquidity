@@ -6,6 +6,7 @@
 //! native or WebGPU, with no UI framework in sight.
 
 pub mod color;
+pub mod desktop;
 pub mod glass;
 pub mod material;
 pub mod motion;

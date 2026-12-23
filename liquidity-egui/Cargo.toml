@@ -19,4 +19,7 @@ wgpu.workspace = true
 bytemuck.workspace = true
 egui = "0.38"
 
+[dev-dependencies]
+pollster.workspace = true
+
 

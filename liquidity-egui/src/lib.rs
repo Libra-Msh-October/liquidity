@@ -9,8 +9,12 @@
 //! that must sit above the glass (vibrancy) should be drawn in a second egui
 //! pass after [`GlassPainter::render`].
 
+pub mod components;
+
 use egui::{Align, Layout, Rect as EguiRect, Ui, UiBuilder};
 use liquidity::{Frame, Glass, Material, Rect, Renderer, Scene, Shape};
+
+pub use components::GlassUi;
 
 /// Owns the glass scene and renders it over egui's content.
 pub struct GlassPainter {

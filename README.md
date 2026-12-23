@@ -42,6 +42,7 @@ Apple 风格 **Liquid Glass** 的 Rust 渲染库：基于 `wgpu` 的折射、磨
 - **动效**：可中途打断的解析弹簧；`EMERGE`/`RECEDE`、展开/收起、按压反馈。
 - **无障碍**：Reduce Motion、Reduce Transparency、Increase Contrast。
 - **UI 组件层**：`liquidity::ui` 提供 toolbar / dock / sidebar / dialog / popover / focus ring 布局，组件角色、主题色、焦点顺序、点击与长按状态；这是后续接 egui、Tauri、Web 组件的共同基础。
+- **桌面组件库**：`liquidity-egui` 提供按钮、滑杆、开关、标签页、列表行、搜索栏、工具栏与 Dock；`liquidity::desktop` 统一后端选择、sRGB 格式与 DPI 缩放。
 
 ### 快速开始
 
@@ -108,6 +109,20 @@ state.begin_press();
 
 `UiLayout` 负责布局和焦点顺序，`UiState` 负责 hover / press / focus / selected / long-press，`UiTheme` 负责玻璃材质和主题色。三者都不绑定具体 UI 框架。
 
+### 桌面组件
+
+`liquidity-egui` 提供一套可直接使用的桌面玻璃组件，全部基于 `GlassPainter`：
+
+- `GlassUi::button` / `primary_button` / `icon_button` — 玻璃按钮
+- `GlassUi::slider` — 玻璃滑杆（拖动/点击改值）
+- `GlassUi::toggle` — 玻璃开关
+- `GlassUi::tabs` — 分段标签页
+- `GlassUi::list_row` — 玻璃列表行
+- `GlassUi::search_bar` — 玻璃搜索栏
+- `GlassUi::toolbar` / `dock` — 玻璃工具栏与 Dock
+
+`liquidity::desktop` 提供桌面集成辅助：`preferred_backends()`（Vulkan / Metal / DX12 / GL 回退）、`pick_surface_format()`（优先 sRGB）、`surface_config()`、`render_scale()`（DPI 缩放）与 `resize()`。
+
 ### 测试
 
 ```bash
@@ -163,6 +178,7 @@ Materials · fluid frames · liquid merging
 - **Motion**: interruptible analytic springs; `EMERGE`/`RECEDE`, expand/collapse, press feedback.
 - **Accessibility**: Reduce Motion, Reduce Transparency, Increase Contrast.
 - **UI component layer**: `liquidity::ui` provides toolbar / dock / sidebar / dialog / popover / focus-ring layouts plus component roles, theming, focus order, press and long-press state. It is the shared base for egui, Tauri and Web components.
+- **Desktop component library**: `liquidity-egui` provides buttons, sliders, toggles, tabs, list rows, search bars, toolbars and docks; `liquidity::desktop` centralises backend selection, sRGB formats and DPI scaling.
 
 ### Quick start
 
@@ -228,6 +244,20 @@ state.begin_press();
 ```
 
 `UiLayout` handles layout and focus order, `UiState` handles hover / press / focus / selected / long-press, and `UiTheme` maps roles to glass materials. None of them depend on a specific UI toolkit.
+
+### Desktop components
+
+`liquidity-egui` ships a ready-to-use set of desktop glass components on top of `GlassPainter`:
+
+- `GlassUi::button` / `primary_button` / `icon_button` — glass buttons
+- `GlassUi::slider` — glass slider (drag or click to change)
+- `GlassUi::toggle` — glass switch
+- `GlassUi::tabs` — segmented tab bar
+- `GlassUi::list_row` — glass list row
+- `GlassUi::search_bar` — glass search bar
+- `GlassUi::toolbar` / `dock` — glass toolbar and dock
+
+`liquidity::desktop` provides desktop integration helpers: `preferred_backends()` (Vulkan / Metal / DX12 / GL fallback), `pick_surface_format()` (prefers sRGB), `surface_config()`, `render_scale()` (DPI scaling) and `resize()`.
 
 ### Tests
 
