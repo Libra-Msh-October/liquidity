@@ -196,7 +196,7 @@
     .demo h3 { position: absolute; left: 20px; top: 18px; z-index: 6; margin: 0; color: rgba(255,255,255,.94); font-size: 13px; letter-spacing: .02em; text-shadow: 0 2px 12px rgba(0,0,0,.42); }
     .demo .demo-hint { position: absolute; left: 20px; bottom: 16px; z-index: 6; color: rgba(255,255,255,.72); font: 500 10px/1.4 var(--mono); letter-spacing: .02em; text-shadow: 0 2px 10px rgba(0,0,0,.4); }
     .bubble, .phone-card, .slider-fill, .slider-thumb, .demo-icon, .play-shape { position: absolute; will-change: transform; }
-    .bubble { left: 50%; top: 58%; width: 130px; height: 130px; z-index: 4; border: 1px solid rgba(255,255,255,.72); border-radius: 48% 52% 54% 46% / 46% 48% 52% 54%; background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.04)); box-shadow: var(--hyalite-edge, 22px 28px 48px rgba(0,0,0,.3)); backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); -webkit-backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); animation: bubble-drift 8s ease-in-out infinite alternate; }
+    .bubble { left: 50%; top: 58%; width: 130px; height: 130px; z-index: 4; border: 1px solid rgba(255,255,255,.72); border-radius: 48% 52% 54% 46% / 46% 48% 52% 54%; background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.04)); box-shadow: var(--hyalite-edge, 22px 28px 48px rgba(0,0,0,.3)); backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); -webkit-backdrop-filter: var(--hyalite, blur(4px) contrast(1.18) brightness(1.1)); }
     @keyframes bubble-drift { 0% { transform: translate(-50%, -50%) rotate(-3deg) scale(1); } 100% { transform: translate(-48%, -53%) rotate(5deg) scale(1.06); } }
     .phone { position: absolute; left: 20px; right: 20px; top: 42px; bottom: 122px; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 8px; border-radius: 28px; border: 1px solid rgba(255,255,255,.2); background: rgba(4,8,18,.3); overflow: hidden; }
     .phone::before { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(122,201,255,.3), transparent 42%), repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 1px, transparent 1px 18px); }
@@ -394,7 +394,10 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
       const panel = document.querySelector('.panel');
       const phoneCard = document.getElementById('phone-card');
       const sliderTrack = document.querySelector('.slider-track');
-      const glassElements = [liquidPanel, dock, panel, phoneCard, sliderTrack, bubble, document.getElementById('slider-thumb')].filter(Boolean);
+      // Only the most visible glass surfaces get the SVG refraction filter.
+      // The rest fall back to a plain CSS blur, which is far cheaper and keeps
+      // the page responsive.
+      const glassElements = [liquidPanel, dock, panel, phoneCard].filter(Boolean);
       const backgrounds = {
         aurora: 'radial-gradient(circle at 8% 12%, rgba(217,255,122,.38), transparent 30%), radial-gradient(circle at 84% 18%, rgba(122,201,255,.42), transparent 32%), radial-gradient(circle at 82% 82%, rgba(189,156,255,.4), transparent 36%), linear-gradient(135deg, #070b17 0%, #131b35 48%, #09101f 100%)',
         graphite: 'radial-gradient(circle at 18% 18%, rgba(148,163,184,.18), transparent 34%), radial-gradient(circle at 82% 76%, rgba(71,85,105,.28), transparent 42%), linear-gradient(135deg, #0f172a, #1e293b 52%, #020617)',
@@ -425,6 +428,14 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
       const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
       window.applyHyaliteGlass = applyGlass;
+
+      // Slider drags fire many input events per second; rebuilding the SVG
+      // filters on each one is wasteful. Coalesce them into one update.
+      let applyTimer = 0;
+      function scheduleApply() {
+        clearTimeout(applyTimer);
+        applyTimer = window.setTimeout(applyGlass, 40);
+      }
 
       function applyGlass() {
         const tintRgb = tints[state.tint];
@@ -464,7 +475,10 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         }
         dock.style.setProperty('--optical', optical.toFixed(2));
         dock.style.setProperty('--specular', specular.toFixed(2));
-        ambient.style.backgroundImage = backgrounds[state.background];
+        if (ambient.dataset.bg !== state.background) {
+          ambient.dataset.bg = state.background;
+          ambient.style.backgroundImage = backgrounds[state.background];
+        }
         const blurValue = document.getElementById('blur-value');
         const heroBlurMeta = document.getElementById('hero-blur-meta');
         const refractionValue = document.getElementById('refraction-value');
@@ -592,17 +606,9 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         dock.style.translate = `${dockOffset.x}px ${dockOffset.y}px`;
       });
 
-      let lastPointerUpdate = 0;
-      window.addEventListener('pointermove', (event) => {
-        const rect = dock.getBoundingClientRect();
-        state.pointer.x = clamp((event.clientX - rect.left) / rect.width, -.2, 1.2);
-        state.pointer.y = clamp((event.clientY - rect.top) / rect.height, -.2, 1.2);
-        const now = performance.now();
-        if (window.Hyalite && now - lastPointerUpdate > 180) {
-          lastPointerUpdate = now;
-          glassElements.forEach((element) => Hyalite.refresh(element));
-        }
-      }, { passive: true });
+      // The Hyalite filter is a static displacement map: it does not need to
+      // be rebuilt when the pointer moves. Rebuilding it here was the single
+      // biggest source of jank.
 
       const bubbleDemo = document.getElementById('demo-bubble');
       bubbleDemo.addEventListener('pointermove', (event) => {
@@ -626,7 +632,7 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
         state.refraction = next;
         document.getElementById('refraction').value = String(state.refraction);
         document.getElementById('refraction-value').textContent = `${state.refraction}%`;
-        applyGlass();
+        scheduleApply();
       }
       function setSliderFromClientX(clientX) {
         const rect = track.getBoundingClientRect();
@@ -656,11 +662,14 @@ element.style.setProperty(<span class="string">'--ly'</span>, pointer.y);</code>
       });
       phoneCard.addEventListener('pointerleave', () => { phoneCard.style.transform = ''; });
 
+      // Rebuild only after the user stops resizing; the filter is static, so
+      // scroll does not need a rebuild at all.
+      let resizeTimer = 0;
       window.addEventListener('resize', () => {
-        if (window.Hyalite) glassElements.forEach((element) => Hyalite.refresh(element));
-      }, { passive: true });
-      window.addEventListener('scroll', () => {
-        if (window.Hyalite) glassElements.forEach((element) => Hyalite.refresh(element));
+        clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+          if (window.Hyalite) glassElements.forEach((element) => Hyalite.refresh(element));
+        }, 200);
       }, { passive: true });
 
       applyGlass();
