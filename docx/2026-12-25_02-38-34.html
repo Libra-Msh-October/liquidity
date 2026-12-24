@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-25 02:38:34 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">补齐桌面集成里最缺的一块：<code>liquidity::desktop</code> 新增 <code>DeviceBundle</code>、<code>init_device()</code>（适配器 + 设备 + 队列 + 后端信息）与 <code>configure_surface()</code>（从表面能力挑 sRGB 格式并生成配置），让任意桌面 app 几行代码即可初始化液态玻璃渲染管线。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity/src/desktop.rs</code> — 新增 <code>DeviceBundle</code>、<code>InitError</code>、<code>init_device()</code>、<code>configure_surface()</code>；<code>init_device</code> 统一适配器请求、后端信息读取与设备创建。</div>
+      <div class="change"><code>liquidity/src/desktop.rs</code> — 新增 <code>init_device_headless</code> 单元测试，验证无头设备初始化可用。</div>
+      <div class="change"><code>README.md</code> — 中英双语桌面集成说明补充 <code>create_instance()</code> / <code>init_device()</code> / <code>configure_surface()</code>。</div>
+      <div class="change"><code>验证</code> — <code>cargo test --workspace</code> 全通过；<code>cargo clippy --workspace --all-targets -- -D warnings</code> 无警告；提交 <code>0af3dde</code> 已推送 GitHub。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
