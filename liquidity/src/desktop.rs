@@ -9,15 +9,18 @@
 //! use liquidity::desktop;
 //!
 //! let instance = desktop::create_instance();
+//! let bundle = pollster::block_on(desktop::init_device(&instance, None, "liquidity"))
+//!     .expect("device");
 //! let config = desktop::surface_config(
 //!     (1280, 800),
 //!     wgpu::TextureFormat::Bgra8UnormSrgb,
 //!     wgpu::PresentMode::AutoVsync,
 //! );
 //! assert_eq!(config.width, 1280);
+//! let _ = bundle.device;
 //! ```
 
-use wgpu::{Backends, SurfaceConfiguration, TextureFormat};
+use wgpu::{Backends, SurfaceCapabilities, SurfaceConfiguration, TextureFormat};
 
 /// Backends to try, in the order that tends to work best per platform.
 ///
@@ -106,6 +109,81 @@ pub fn resize(config: &mut SurfaceConfiguration, width: u32, height: u32) -> boo
     true
 }
 
+/// A wgpu adapter, device and queue ready to render.
+pub struct DeviceBundle {
+    pub adapter: wgpu::Adapter,
+    pub downlevel: wgpu::DownlevelCapabilities,
+    pub info: wgpu::AdapterInfo,
+    pub device: wgpu::Device,
+    pub queue: wgpu::Queue,
+}
+
+/// Why device initialisation failed.
+#[derive(Debug)]
+pub enum InitError {
+    /// No adapter matched the request.
+    Adapter(wgpu::RequestAdapterError),
+    /// The adapter could not create a device.
+    Device(wgpu::RequestDeviceError),
+}
+
+impl std::fmt::Display for InitError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            InitError::Adapter(e) => write!(f, "no suitable wgpu adapter found: {e}"),
+            InitError::Device(e) => write!(f, "wgpu device request failed: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for InitError {}
+
+/// Create an adapter, device and queue. Pass a surface to require compatibility.
+///
+/// This is the boilerplate every desktop host needs; centralising it keeps the
+/// backend fallback and device descriptor in one place.
+pub async fn init_device(
+    instance: &wgpu::Instance,
+    compatible_surface: Option<&wgpu::Surface<'_>>,
+    label: &str,
+) -> Result<DeviceBundle, InitError> {
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::HighPerformance,
+            compatible_surface,
+            force_fallback_adapter: false,
+            ..Default::default()
+        })
+        .await
+        .map_err(InitError::Adapter)?;
+    let downlevel = adapter.get_downlevel_capabilities();
+    let info = adapter.get_info();
+    let (device, queue) = adapter
+        .request_device(&wgpu::DeviceDescriptor {
+            label: Some(label),
+            ..Default::default()
+        })
+        .await
+        .map_err(InitError::Device)?;
+    Ok(DeviceBundle {
+        adapter,
+        downlevel,
+        info,
+        device,
+        queue,
+    })
+}
+
+/// Pick a format from the surface capabilities and build a configuration.
+pub fn configure_surface(
+    capabilities: &SurfaceCapabilities,
+    size: (u32, u32),
+    present_mode: wgpu::PresentMode,
+) -> SurfaceConfiguration {
+    let format = pick_surface_format(&capabilities.formats);
+    surface_config(size, format, present_mode)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -138,5 +216,14 @@ mod tests {
         assert!(!resize(&mut config, 800, 600));
         assert!(resize(&mut config, 1024, 768));
         assert_eq!((config.width, config.height), (1024, 768));
+    }
+
+    #[test]
+    fn init_device_headless() {
+        let instance = create_instance();
+        let bundle = pollster::block_on(init_device(&instance, None, "liquidity-test"))
+            .expect("headless device");
+        let _ = bundle.device;
+        let _ = bundle.queue;
     }
 }

@@ -127,7 +127,7 @@ state.begin_press();
 - `GlassUi::progress_bar` — 玻璃进度条
 - `GlassUi::segmented` / `button_group` — 分段控件与按钮组
 
-`liquidity::desktop` 提供桌面集成辅助：`preferred_backends()`（Vulkan / Metal / DX12 / GL 回退）、`pick_surface_format()`（优先 sRGB）、`surface_config()`、`render_scale()`（DPI 缩放）与 `resize()`。
+`liquidity::desktop` 提供桌面集成辅助：`preferred_backends()`（Vulkan / Metal / DX12 / GL 回退）、`create_instance()`、`init_device()`（适配器 + 设备 + 队列）、`pick_surface_format()`（优先 sRGB）、`configure_surface()`、`surface_config()`、`render_scale()`（DPI 缩放）与 `resize()`。
 
 ### 测试
 
@@ -269,7 +269,7 @@ state.begin_press();
 - `GlassUi::progress_bar` — glass progress bar
 - `GlassUi::segmented` / `button_group` — segmented control and button group
 
-`liquidity::desktop` provides desktop integration helpers: `preferred_backends()` (Vulkan / Metal / DX12 / GL fallback), `pick_surface_format()` (prefers sRGB), `surface_config()`, `render_scale()` (DPI scaling) and `resize()`.
+`liquidity::desktop` provides desktop integration helpers: `preferred_backends()` (Vulkan / Metal / DX12 / GL fallback), `create_instance()`, `init_device()` (adapter + device + queue), `pick_surface_format()` (prefers sRGB), `configure_surface()`, `surface_config()`, `render_scale()` (DPI scaling) and `resize()`.
 
 ### Tests
 
