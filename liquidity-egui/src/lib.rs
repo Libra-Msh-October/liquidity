@@ -53,6 +53,19 @@ impl GlassPainter {
         self.renderer
             .render(device, queue, encoder, frame, &self.scene);
     }
+
+    /// Composite every z-layer, so upper glass refracts the composited lower
+    /// glass instead of the raw content.
+    pub fn render_layers(
+        &mut self,
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        encoder: &mut wgpu::CommandEncoder,
+        frame: &Frame,
+    ) {
+        self.renderer
+            .render_layers(device, queue, encoder, frame, &self.scene);
+    }
 }
 
 fn to_egui_rect(rect: Rect) -> EguiRect {

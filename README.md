@@ -120,6 +120,12 @@ state.begin_press();
 - `GlassUi::list_row` — 玻璃列表行
 - `GlassUi::search_bar` — 玻璃搜索栏
 - `GlassUi::toolbar` / `dock` — 玻璃工具栏与 Dock
+- `GlassUi::card` — 玻璃内容卡片
+- `GlassUi::menu` — 玻璃下拉菜单
+- `GlassUi::tooltip` — 玻璃提示
+- `GlassUi::dialog` — 玻璃对话框（标题 + 内容 + 操作）
+- `GlassUi::progress_bar` — 玻璃进度条
+- `GlassUi::segmented` / `button_group` — 分段控件与按钮组
 
 `liquidity::desktop` 提供桌面集成辅助：`preferred_backends()`（Vulkan / Metal / DX12 / GL 回退）、`pick_surface_format()`（优先 sRGB）、`surface_config()`、`render_scale()`（DPI 缩放）与 `resize()`。
 
@@ -256,6 +262,12 @@ state.begin_press();
 - `GlassUi::list_row` — glass list row
 - `GlassUi::search_bar` — glass search bar
 - `GlassUi::toolbar` / `dock` — glass toolbar and dock
+- `GlassUi::card` — glass content card
+- `GlassUi::menu` — glass dropdown menu
+- `GlassUi::tooltip` — glass tooltip
+- `GlassUi::dialog` — glass dialog (title + body + actions)
+- `GlassUi::progress_bar` — glass progress bar
+- `GlassUi::segmented` / `button_group` — segmented control and button group
 
 `liquidity::desktop` provides desktop integration helpers: `preferred_backends()` (Vulkan / Metal / DX12 / GL fallback), `pick_surface_format()` (prefers sRGB), `surface_config()`, `render_scale()` (DPI scaling) and `resize()`.
 

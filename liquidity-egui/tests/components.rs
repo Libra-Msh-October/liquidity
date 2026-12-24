@@ -126,3 +126,92 @@ fn toolbar_and_dock_register_each_item() {
     });
     assert_eq!(painter.scene().glasses().len(), 5);
 }
+
+#[test]
+fn card_registers_one_glass() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.card(ui, Rect::new(10.0, 10.0, 300.0, 200.0), |_ui| {});
+    });
+    assert_eq!(painter.scene().glasses().len(), 1);
+}
+
+#[test]
+fn menu_registers_one_glass() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.menu(
+            ui,
+            egui::Id::new("menu"),
+            Rect::new(10.0, 10.0, 200.0, 120.0),
+            &["One", "Two", "Three"],
+        );
+    });
+    assert_eq!(painter.scene().glasses().len(), 1);
+}
+
+#[test]
+fn tooltip_registers_one_glass() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.tooltip(ui, Rect::new(10.0, 10.0, 120.0, 32.0), "Tip");
+    });
+    assert_eq!(painter.scene().glasses().len(), 1);
+}
+
+#[test]
+fn dialog_registers_glass_and_actions() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.dialog(
+            ui,
+            Rect::new(10.0, 10.0, 360.0, 240.0),
+            "Title",
+            &["Cancel", "OK"],
+            |_ui| {},
+        );
+    });
+    // Dialog body + two action buttons.
+    assert_eq!(painter.scene().glasses().len(), 3);
+}
+
+#[test]
+fn progress_bar_registers_track_and_fill() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.progress_bar(ui, Rect::new(10.0, 10.0, 300.0, 16.0), 0.5);
+    });
+    assert_eq!(painter.scene().glasses().len(), 2);
+}
+
+#[test]
+fn segmented_registers_one_bar() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        let mut selected = 0usize;
+        glass.segmented(
+            ui,
+            egui::Id::new("seg"),
+            Rect::new(10.0, 10.0, 300.0, 36.0),
+            &["A", "B", "C"],
+            &mut selected,
+        );
+    });
+    assert_eq!(painter.scene().glasses().len(), 1);
+}
+
+#[test]
+fn button_group_registers_each_item() {
+    let (device, _queue) = device();
+    let mut painter = GlassPainter::new(&device, wgpu::TextureFormat::Rgba8Unorm);
+    run_frame(&mut painter, |ui, glass| {
+        glass.button_group(ui, Rect::new(10.0, 10.0, 300.0, 48.0), &["A", "B"]);
+    });
+    assert_eq!(painter.scene().glasses().len(), 2);
+}

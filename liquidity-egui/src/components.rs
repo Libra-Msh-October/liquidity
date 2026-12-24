@@ -292,4 +292,128 @@ impl<'a> GlassUi<'a> {
         }
         out
     }
+
+    /// A glass content card. `content` runs inside the card's inset area.
+    pub fn card(&mut self, ui: &mut Ui, rect: Rect, content: impl FnOnce(&mut Ui)) -> Response {
+        self.glass(
+            rect,
+            UiRole::Card,
+            Shape::Rounded((rect.h * 0.10).clamp(16.0, 34.0)),
+            0,
+        );
+        let er = egui_rect(rect);
+        ui.scope_builder(UiBuilder::new().max_rect(er.shrink(16.0)), |ui| {
+            content(ui);
+        })
+        .response
+    }
+
+    /// A glass dropdown menu. Returns the clicked index, if any.
+    #[allow(deprecated)]
+    pub fn menu(&mut self, ui: &mut Ui, id: Id, rect: Rect, items: &[&str]) -> Option<usize> {
+        if items.is_empty() {
+            return None;
+        }
+        self.glass(rect, UiRole::Menu, Shape::Rounded(20.0), 1);
+        let row_h = rect.h / items.len() as f32;
+        let mut picked = None;
+        for (i, label) in items.iter().enumerate() {
+            let row = Rect::new(rect.x, rect.y + row_h * i as f32, rect.w, row_h);
+            let er = egui_rect(row);
+            let response = ui.interact(er, Id::new((id, i)), Sense::click());
+            if response.clicked() {
+                picked = Some(i);
+            }
+            ui.painter().text(
+                egui::pos2(er.left() + 14.0, er.center().y),
+                Align2::LEFT_CENTER,
+                label,
+                FontId::proportional(13.0),
+                Color32::from_white_alpha(230),
+            );
+        }
+        picked
+    }
+
+    /// A glass tooltip.
+    pub fn tooltip(&mut self, ui: &mut Ui, rect: Rect, text: &str) {
+        self.glass(rect, UiRole::Popover, Shape::Rounded(rect.h * 0.5), 2);
+        draw_label(ui, egui_rect(rect), text, 12.0, Color32::from_white_alpha(240));
+    }
+
+    /// A glass modal dialog with a title, body and action row.
+    /// Returns the clicked action index, if any.
+    pub fn dialog(
+        &mut self,
+        ui: &mut Ui,
+        rect: Rect,
+        title: &str,
+        actions: &[&str],
+        content: impl FnOnce(&mut Ui),
+    ) -> Option<usize> {
+        self.glass(rect, UiRole::Popover, Shape::Rounded(34.0), 3);
+        let er = egui_rect(rect);
+        ui.painter().text(
+            egui::pos2(er.left() + 24.0, er.top() + 30.0),
+            Align2::LEFT_CENTER,
+            title,
+            FontId::proportional(17.0),
+            Color32::from_white_alpha(255),
+        );
+        let body = egui::Rect::from_min_max(
+            egui::pos2(er.left() + 24.0, er.top() + 58.0),
+            egui::pos2(er.right() - 24.0, er.bottom() - 84.0),
+        );
+        ui.scope_builder(UiBuilder::new().max_rect(body), |ui| content(ui));
+
+        let n = actions.len().max(1) as f32;
+        let gap = 12.0;
+        let btn_w = ((rect.w - 48.0 - gap * (n - 1.0)) / n).max(40.0);
+        let mut picked = None;
+        for (i, label) in actions.iter().enumerate() {
+            let btn = Rect::new(
+                rect.x + 24.0 + (btn_w + gap) * i as f32,
+                rect.y + rect.h - 68.0,
+                btn_w,
+                44.0,
+            );
+            let role = if i == actions.len() - 1 {
+                UiRole::PrimaryButton
+            } else {
+                UiRole::Button
+            };
+            let response = self.button_role(ui, btn, label, role);
+            if response.clicked() {
+                picked = Some(i);
+            }
+        }
+        picked
+    }
+
+    /// A glass progress bar. `value` is clamped to 0..1.
+    pub fn progress_bar(&mut self, _ui: &mut Ui, rect: Rect, value: f32) {
+        self.glass(rect, UiRole::Dock, Shape::Rounded(rect.h * 0.5), 0);
+        let t = value.clamp(0.0, 1.0);
+        if t > 0.0 {
+            let fill = Rect::new(rect.x, rect.y, (rect.w * t).max(rect.h), rect.h);
+            self.glass(fill, UiRole::PrimaryButton, Shape::Rounded(rect.h * 0.5), 1);
+        }
+    }
+
+    /// A segmented control. Returns the newly selected index, if any.
+    pub fn segmented(
+        &mut self,
+        ui: &mut Ui,
+        id: Id,
+        rect: Rect,
+        labels: &[&str],
+        selected: &mut usize,
+    ) -> Option<usize> {
+        self.tabs(ui, id, rect, labels, selected)
+    }
+
+    /// A group of buttons sharing one glass bar.
+    pub fn button_group(&mut self, ui: &mut Ui, rect: Rect, labels: &[&str]) -> Vec<Response> {
+        self.toolbar(ui, rect, labels)
+    }
 }
