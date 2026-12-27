@@ -50,6 +50,10 @@ Apple 风格 **Liquid Glass** 的 Rust 渲染库：基于 `wgpu` 的折射、磨
 # 交互式演示
 cargo run -p liquidity-demo
 
+# egui 桌面组件演示（真实图片背景，可传图片路径）
+cargo run -p liquidity-egui-demo
+cargo run -p liquidity-egui-demo -- path/to/wallpaper.png
+
 # 纯前端 Liquid Glass Lab
 start web/liquid-glass.html
 
@@ -191,6 +195,10 @@ Materials · fluid frames · liquid merging
 ```bash
 # Interactive demo
 cargo run -p liquidity-demo
+
+# egui desktop component demo (real image backdrop; pass an image path)
+cargo run -p liquidity-egui-demo
+cargo run -p liquidity-egui-demo -- path/to/wallpaper.png
 
 # Web Liquid Glass Lab
 start web/liquid-glass.html

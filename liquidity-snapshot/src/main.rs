@@ -503,6 +503,9 @@ fn make_scene(name: &str, width: u32, height: u32) -> Scene {
                     .z(5),
             );
         }
+        "wallpaper" => {
+            // No glass: the wallpaper alone, used as a demo backdrop.
+        }
         _ => {
             let toolbar = scene.add_container(14.0, 0);
             for i in 0..4 {

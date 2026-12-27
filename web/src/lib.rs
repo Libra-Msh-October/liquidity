@@ -199,6 +199,69 @@ impl LiquidGlass {
         self.scene.appearance.transparency = t;
     }
 
+    /// Upload a new backdrop (RGBA8, surface-sized) for the glass to refract.
+    ///
+    /// Without a real image behind it the glass has nothing to bend, so this
+    /// is the difference between "a blur over a void" and Liquid Glass.
+    pub fn set_content_pixels(&mut self, pixels: &[u8]) -> Result<(), JsValue> {
+        let width = self.config.width;
+        let height = self.config.height;
+        if width == 0 || height == 0 || pixels.len() < (width * height * 4) as usize {
+            return Err(JsValue::from_str("content must be surface-sized RGBA8"));
+        }
+        self.queue.write_texture(
+            wgpu::TexelCopyTextureInfo {
+                texture: &self.content,
+                mip_level: 0,
+                origin: wgpu::Origin3d::ZERO,
+                aspect: wgpu::TextureAspect::All,
+            },
+            pixels,
+            wgpu::TexelCopyBufferLayout {
+                offset: 0,
+                bytes_per_row: Some(width * 4),
+                rows_per_image: Some(height),
+            },
+            wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+        );
+        Ok(())
+    }
+
+    /// Resize the surface and the content texture together.
+    pub fn resize(&mut self, width: u32, height: u32) -> Result<(), JsValue> {
+        let width = width.max(1);
+        let height = height.max(1);
+        if self.config.width == width && self.config.height == height {
+            return Ok(());
+        }
+        self.config.width = width;
+        self.config.height = height;
+        self._surface.configure(&self.device, &self.config);
+        let texture = self.device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("content"),
+            size: wgpu::Extent3d {
+                width,
+                height,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format: self.format,
+            usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
+            view_formats: &[self.format],
+        });
+        self.content = texture;
+        self.content_view = self
+            .content
+            .create_view(&wgpu::TextureViewDescriptor::default());
+        Ok(())
+    }
+
     pub fn set_dark(&mut self, dark: bool) {
         self.scene.appearance.dark = dark;
     }

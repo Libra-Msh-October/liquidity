@@ -2,46 +2,170 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>liquidity — Liquid Glass showcase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>liquidity · Liquid Glass（真实背景）</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #0b0b14; color: #eee; }
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #070b17; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
     canvas { display: block; width: 100vw; height: 100vh; }
-    .tag { position: fixed; padding: 3px 8px; border-radius: 999px;
-      background: rgba(10, 12, 20, .42); color: rgba(255,255,255,.82);
-      font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      pointer-events: none; backdrop-filter: blur(8px); }
+    .panel {
+      position: fixed; left: 18px; top: 18px; z-index: 2;
+      display: flex; gap: 8px; padding: 6px;
+      border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+      background: rgba(7,11,23,.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .panel button {
+      min-height: 30px; padding: 0 12px; border: 0; border-radius: 999px;
+      background: transparent; color: rgba(245,242,233,.82); cursor: pointer;
+      font: 600 12px/1 inherit; letter-spacing: .02em;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .panel button:hover { color: #fff; }
+    .panel button[aria-pressed="true"] { background: rgba(255,255,255,.18); color: #fff; }
+    .hint {
+      position: fixed; right: 18px; bottom: 18px; z-index: 2;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(7,11,23,.55); color: rgba(245,242,233,.7);
+      font: 500 11px/1.4 inherit; pointer-events: none;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .fallback {
+      position: fixed; inset: 0; display: grid; place-items: center; z-index: 3;
+      background: #070b17; color: rgba(245,242,233,.8); font-size: 14px;
+    }
+    .fallback[hidden] { display: none; }
   </style>
 </head>
 <body>
   <canvas id="glass"></canvas>
-  <div class="tag" style="left: 28%; top: 74%;">z0 · unified dock</div>
-  <div class="tag" style="left: 18%; top: 28%;">z1 · tinted</div>
-  <div class="tag" style="left: 42%; top: 34%;">z2 · clear lens</div>
+  <div class="panel" role="group" aria-label="背景模式">
+    <button id="mode-image" type="button" aria-pressed="true">图片背景</button>
+    <button id="mode-procedural" type="button" aria-pressed="false">程序化背景</button>
+    <button id="mode-clear" type="button" aria-pressed="false">透明背景</button>
+  </div>
+  <div class="hint">拖动指针 · 玻璃会折射背景</div>
+  <div class="fallback" id="fallback" hidden>需要支持 WebGPU / WebGL2 的浏览器</div>
+
   <script type="module">
     import init, { LiquidGlass } from "./liquidity_web.js";
 
-    await init();
     const canvas = document.getElementById("glass");
+    const fallback = document.getElementById("fallback");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    const ctx = canvas.getContext("webgpu") || canvas.getContext("webgl2");
+    if (!ctx) fallback.hidden = false;
 
-    const glass = await LiquidGlass.new(canvas, canvas.width, canvas.height);
-    glass.add_layered(canvas.width * 0.18, canvas.height * 0.30, 330, 230, "tinted", 1);
-    const dock = glass.begin_container(26, 0);
-    for (let i = 0; i < 5; i += 1) {
-      glass.add_to_container(
-        dock,
-        canvas.width * (0.30 + i * 0.085),
-        canvas.height * 0.80,
-        84,
-        84,
-        "clear_bar",
-      );
+    function resizeCanvas() {
+      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        return true;
+      }
+      return false;
     }
-    glass.add_layered(canvas.width * 0.42, canvas.height * 0.30, 380, 250, "clear", 2);
-    glass.set_transparency(0.5);
+    resizeCanvas();
+
+    let glass = null;
+    try {
+      await init();
+      glass = await LiquidGlass.new(canvas, canvas.width, canvas.height);
+    } catch (error) {
+      console.error(error);
+      fallback.hidden = false;
+      throw error;
+    }
+
+    // --- backdrop -------------------------------------------------
+    // The glass only reads as Liquid Glass when there is real content behind
+    // it. We load a photograph and upload it as the refraction source.
+    let backdropMode = "image";
+    const procedural = proceduralBackdrop(canvas.width, canvas.height);
+
+    async function loadImageBackdrop() {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = "wallpaper.png";
+      await img.decode();
+      const off = document.createElement("canvas");
+      off.width = canvas.width;
+      off.height = canvas.height;
+      const octx = off.getContext("2d");
+      // Cover-fit the photo into the surface.
+      const scale = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      octx.drawImage(img, (canvas.width - dw) / 2, (canvas.height - dh) / 2, dw, dh);
+      return new Uint8Array(octx.getImageData(0, 0, canvas.width, canvas.height).data);
+    }
+
+    async function applyBackdrop() {
+      if (backdropMode === "clear") {
+        // A flat, dark surface: the glass still refracts, just with little
+        // colour behind it. Useful to see the rim and the flow on their own.
+        glass.set_content_pixels(new Uint8Array(canvas.width * canvas.height * 4));
+        return;
+      }
+      if (backdropMode === "procedural") {
+        glass.set_content_pixels(procedural);
+        return;
+      }
+      try {
+        const pixels = await loadImageBackdrop();
+        glass.set_content_pixels(pixels);
+      } catch (error) {
+        console.warn("wallpaper failed, using procedural backdrop", error);
+        glass.set_content_pixels(procedural);
+      }
+    }
+
+    // --- glass scene ---------------------------------------------
+    function rebuildScene() {
+      const w = canvas.width;
+      const h = canvas.height;
+      // A unified dock along the bottom.
+      const dock = glass.begin_container(26, 0);
+      const count = 5;
+      const item = Math.min(84 * dpr, (w * 0.62) / count);
+      const gap = item * 0.24;
+      const total = count * item + (count - 1) * gap;
+      const x0 = (w - total) / 2;
+      const y = h - item - 28 * dpr;
+      for (let i = 0; i < count; i += 1) {
+        glass.add_to_container(dock, x0 + (item + gap) * i, y, item, item, "clear_bar");
+      }
+      // A toolbar across the top.
+      const toolbar = glass.begin_container(12 * dpr, 1);
+      const tb = Math.min(52 * dpr, w * 0.08);
+      for (let i = 0; i < 4; i += 1) {
+        glass.add_to_container(toolbar, 28 * dpr + (tb + 10 * dpr) * i, 24 * dpr, tb, tb, "regular");
+      }
+      // A clear lens that follows the pointer.
+      glass.add_layered(w * 0.42, h * 0.34, 220 * dpr, 220 * dpr, "clear", 2);
+      // A tinted panel, so the refraction has colour to bend.
+      glass.add_layered(w * 0.62, h * 0.24, 260 * dpr, 180 * dpr, "tinted", 1);
+      glass.set_transparency(0.5);
+    }
+    rebuildScene();
+
+    const buttons = {
+      image: document.getElementById("mode-image"),
+      procedural: document.getElementById("mode-procedural"),
+      clear: document.getElementById("mode-clear"),
+    };
+    async function setMode(mode) {
+      backdropMode = mode;
+      for (const [key, button] of Object.entries(buttons)) {
+        button.setAttribute("aria-pressed", String(key === mode));
+      }
+      await applyBackdrop();
+    }
+    for (const [key, button] of Object.entries(buttons)) {
+      button.addEventListener("click", () => setMode(key));
+    }
 
     window.addEventListener("pointermove", (event) => {
       glass.set_pointer(event.clientX * dpr, event.clientY * dpr);
@@ -50,6 +174,14 @@
       glass.set_pressed(true, event.clientX * dpr, event.clientY * dpr);
     });
     window.addEventListener("pointerup", () => glass.set_pressed(false, 0, 0));
+    window.addEventListener("resize", async () => {
+      if (!resizeCanvas()) return;
+      glass.resize(canvas.width, canvas.height);
+      rebuildScene();
+      await applyBackdrop();
+    });
+
+    await applyBackdrop();
 
     let last = performance.now();
     const tick = (now) => {
@@ -59,7 +191,43 @@
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
+
+    // A procedural mesh gradient, used when no photo is available.
+    function proceduralBackdrop(width, height) {
+      const pixels = new Uint8Array(width * height * 4);
+      const blobs = [
+        [0.14, 0.16, 0.42, 0.55, 0.88, 0.28],
+        [0.86, 0.14, 0.44, 0.20, 0.58, 1.00],
+        [0.88, 0.84, 0.46, 0.58, 0.30, 1.00],
+        [0.16, 0.86, 0.42, 1.00, 0.42, 0.34],
+        [0.50, 0.50, 0.48, 0.12, 0.34, 0.85],
+      ];
+      const aspect = Math.max(width / height, 1);
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          const u = x / width;
+          const v = y / height;
+          let r = 0.055 + 0.070 * u + 0.040 * v;
+          let g = 0.075 + 0.055 * v + 0.030 * (1 - u);
+          let b = 0.150 + 0.120 * (1 - u) + 0.060 * u;
+          for (const [cx, cy, rad, cr, cg, cb] of blobs) {
+            const dx = (u - cx) * aspect;
+            const dy = v - cy;
+            const d = Math.hypot(dx, dy);
+            const w = Math.pow(Math.max(0, 1 - d / rad), 2);
+            r += cr * w * 0.55;
+            g += cg * w * 0.55;
+            b += cb * w * 0.55;
+          }
+          const i = (y * width + x) * 4;
+          pixels[i] = Math.round(Math.min(1, r) * 255);
+          pixels[i + 1] = Math.round(Math.min(1, g) * 255);
+          pixels[i + 2] = Math.round(Math.min(1, b) * 255);
+          pixels[i + 3] = 255;
+        }
+      }
+      return pixels;
+    }
   </script>
 </body>
 </html>
-

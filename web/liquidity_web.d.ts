@@ -11,6 +11,17 @@ export class LiquidGlass {
     begin_container(spacing: number, z: number): number;
     frame(dt: number): boolean;
     static new(canvas: HTMLCanvasElement, width: number, height: number): Promise<LiquidGlass>;
+    /**
+     * Resize the surface and the content texture together.
+     */
+    resize(width: number, height: number): void;
+    /**
+     * Upload a new backdrop (RGBA8, surface-sized) for the glass to refract.
+     *
+     * Without a real image behind it the glass has nothing to bend, so this
+     * is the difference between "a blur over a void" and Liquid Glass.
+     */
+    set_content_pixels(pixels: Uint8Array | number[]): void;
     set_dark(dark: boolean): void;
     set_pointer(x: number, y: number): void;
     set_pressed(pressed: boolean, x: number, y: number): void;
@@ -28,6 +39,8 @@ export interface InitOutput {
     readonly liquidglass_begin_container: (a: number, b: number, c: number) => number;
     readonly liquidglass_frame: (a: number, b: number) => [number, number, number];
     readonly liquidglass_new: (a: any, b: number, c: number) => any;
+    readonly liquidglass_resize: (a: number, b: number, c: number) => [number, number];
+    readonly liquidglass_set_content_pixels: (a: number, b: number, c: number) => [number, number];
     readonly liquidglass_set_dark: (a: number, b: number) => void;
     readonly liquidglass_set_pointer: (a: number, b: number, c: number) => void;
     readonly liquidglass_set_pressed: (a: number, b: number, c: number, d: number) => void;
@@ -35,8 +48,8 @@ export interface InitOutput {
     readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___js_sys_81272d6e00e3d0cb___Function_fn_wasm_bindgen_a8e1139daaf392c4___JsValue_____wasm_bindgen_a8e1139daaf392c4___sys__Undefined___js_sys_81272d6e00e3d0cb___Function_fn_wasm_bindgen_a8e1139daaf392c4___JsValue_____wasm_bindgen_a8e1139daaf392c4___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___JsValue__core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___sys__JsNullable_wgpu_7f8554e38da837bc___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true_: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___sys__JsNullable_wgpu_7f8554e38da837bc___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true__13: (a: number, b: number, c: any) => [number, number];
-    readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___sys__JsNullable_wgpu_7f8554e38da837bc___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true__14: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___sys__JsNullable_wgpu_7f8554e38da837bc___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true__15: (a: number, b: number, c: any) => [number, number];
+    readonly wasm_bindgen_a8e1139daaf392c4___convert__closures_____invoke___wasm_bindgen_a8e1139daaf392c4___sys__JsNullable_wgpu_7f8554e38da837bc___backend__webgpu__webgpu_sys__gen_GpuError__GpuError___core_6a51abefd5362b2___result__Result_____wasm_bindgen_a8e1139daaf392c4___JsError___true__16: (a: number, b: number, c: any) => [number, number];
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

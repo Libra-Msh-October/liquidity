@@ -341,6 +341,17 @@ impl<'a> GlassUi<'a> {
         draw_label(ui, egui_rect(rect), text, 12.0, Color32::from_white_alpha(240));
     }
 
+    /// Draw a plain text label. Useful for captions under sliders and bars.
+    pub fn label(&mut self, ui: &Ui, pos: egui::Pos2, text: &str, size: f32) {
+        ui.painter().text(
+            pos,
+            Align2::LEFT_TOP,
+            text,
+            FontId::proportional(size),
+            Color32::from_white_alpha(200),
+        );
+    }
+
     /// A glass modal dialog with a title, body and action row.
     /// Returns the clicked action index, if any.
     pub fn dialog(

@@ -1,0 +1,31 @@
+[package]
+name = "liquidity-egui-demo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "../README.md"
+description = "Example egui app showing liquidity desktop glass components in a real window."
+rust-version = "1.85"
+publish = false
+exclude = ["target"]
+
+[[bin]]
+name = "liquidity-egui-demo"
+path = "src/main.rs"
+
+[dependencies]
+liquidity.workspace = true
+liquidity-egui.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+pollster.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+bytemuck.workspace = true
+image.workspace = true
