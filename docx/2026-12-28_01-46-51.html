@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>对话更新记录</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 18px; background: #f5f7fa; color: #263238; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 880px; margin: 0 auto; }
+    header { padding: 28px 32px; border-radius: 14px 14px 0 0; background: linear-gradient(135deg, #0067c0, #004e92); color: white; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    section { padding: 26px 32px; background: white; border: 1px solid #e3e8ef; border-top: 0; }
+    section:last-child { border-radius: 0 0 14px 14px; }
+    .meta { opacity: .86; font-size: 14px; }
+    .summary { margin: 0; }
+    .change { margin: 12px 0; padding: 14px 16px; border: 1px solid #e3e8ef; border-radius: 9px; background: #fbfcfe; }
+    code { padding: 2px 6px; border-radius: 5px; background: #eef2f6; font-family: Consolas, "SFMono-Regular", monospace; }
+    footer { margin-top: 20px; text-align: center; color: #7b8794; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>对话更新记录</h1>
+      <div class="meta">生成时间：2026-12-28 01:46:51 · 项目路径：D:\programming\Open Source-programming\Rust\Rust-Liquid-Glass</div>
+    </header>
+    <section>
+      <h2>更新摘要</h2>
+      <p class="summary">按「液态玻璃必须有真实背景才能呈现」的要求，把桌面 demo 和浏览器 demo 都改成调用自研 <code>liquidity</code> 库，并用真实图片作为折射背景：桌面端 <code>liquidity-egui-demo</code> 支持 <code>wallpaper.png</code> 背景（可传图片路径，缺省回退程序化壁纸）；浏览器端重新编译 wasm，新增 <code>set_content_pixels</code> / <code>resize</code> 接口，demo 加载真实图片并复合玻璃。</p>
+    </section>
+    <section>
+      <h2>变更详情</h2>
+      <div class="change"><code>liquidity-egui-demo/</code> — 新增 egui + wgpu + liquidity 桌面 demo：真实壁纸背景、工具栏/卡片/滑杆/开关/标签页/列表行/进度条/ Dock 组件，全部调用 <code>liquidity_egui::GlassUi</code>。</div>
+      <div class="change"><code>liquidity-egui-demo/src/main.rs</code> — <code>make_background</code> 优先加载 <code>wallpaper.png</code>（或传入路径），失败回退 <code>procedural_background</code>；支持 resize。</div>
+      <div class="change"><code>web/src/lib.rs</code> — 新增 <code>set_content_pixels</code>（上传 RGBA8 背景）与 <code>resize</code>（同步表面与内容纹理）。</div>
+      <div class="change"><code>web/index.html</code> — 重写浏览器 demo：加载 <code>wallpaper.png</code> 作为折射源，提供「图片背景 / 程序化背景 / 透明背景」三种模式，玻璃 dock + 工具栏 + 透镜 + 着色面板全部由 liquidity wasm 渲染。</div>
+      <div class="change"><code>web/</code> — 用 wasm32-unknown-unknown 重新编译并生成 <code>liquidity_web</code> 绑定与 wasm。</div>
+      <div class="change"><code>README.md</code> — 快速开始补充 <code>liquidity-egui-demo</code> 及图片路径用法。</div>
+      <div class="change"><code>验证</code> — <code>cargo test --workspace -j 2</code> 全通过；<code>cargo clippy --workspace --all-targets -j 2 -- -D warnings</code> 无警告；浏览器实测 WebGPU 可用，玻璃在真实图片背景上折射可见。提交 <code>b09e005</code> 已推送 GitHub。</div>
+    </section>
+  </main>
+  <footer>由 Codex 根据本次对话生成</footer>
+</body>
+</html>
